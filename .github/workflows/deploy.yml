@@ -27,7 +27,7 @@ jobs:
       - run: npm ci
       - run: npm run check
       - run: npx ng test --no-watch
-      - run: npx ng build --base-href /SemA_Gamification/
+      - run: npx ng build --base-href /
       # SPA fallback so deep links / page reloads work on Pages
       - run: cp dist/SemAPrototyp/browser/index.html dist/SemAPrototyp/browser/404.html
       - uses: actions/upload-pages-artifact@v4
