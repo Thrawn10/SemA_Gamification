@@ -190,7 +190,7 @@ describe('Anwendungsdienste und Rechte', () => {
     const zeilen = await umgebung.uebersicht.lernende();
 
     expect(zeilen.map((zeile) => zeile.lernende.login)).toEqual(['sara']);
-    expect(zeilen[0]?.lehrjahr).toBe(4);
+    expect(zeilen[0]?.lehrjahr).toBe(2);
     expect(zeilen[0]?.fortschritt).toBeGreaterThan(0);
   });
 
@@ -310,6 +310,53 @@ describe('Seed und Bildungsplan-Daten', () => {
     );
   });
 
+  it('D-032: alle Lernenden stehen im gleichen Lehrjahr und haben denselben Status', async () => {
+    const lernende = umgebung.seed.benutzer.filter((person) => person.rolle === 'LERNENDE');
+    expect(lernende).toHaveLength(4);
+
+    const ersterBeginn = ausbildungVon(umgebung, 'nora').lehrbeginn;
+    const fortschritte: number[] = [];
+
+    for (const person of lernende) {
+      const ausbildung = ausbildungVon(umgebung, person.login);
+      expect(ausbildung.lehrbeginn).toBe(ersterBeginn);
+
+      await umgebung.sitzung.anmelden(person.login);
+      const ansicht = await umgebung.skilltree.laden(ausbildung.id);
+      fortschritte.push(ansicht.fortschritt);
+
+      // Same demo pattern in every account: BBC reached, no IPA/LAP.
+      const meilensteine = umgebung.seed.meilensteinereignisse.filter(
+        (ereignis) => ereignis.ausbildungId === ausbildung.id,
+      );
+      expect(meilensteine.map((ereignis) => ereignis.meilenstein)).toEqual(['BBC']);
+
+      // Two open requests plus one rejected request with a reason.
+      const anfragen = umgebung.seed.anfragen.filter(
+        (anfrage) => anfrage.ausbildungId === ausbildung.id,
+      );
+      expect(anfragen.filter((anfrage) => anfrage.status === 'OFFEN')).toHaveLength(2);
+      expect(anfragen.filter((anfrage) => anfrage.status === 'ABGELEHNT')).toHaveLength(1);
+    }
+
+    // Every account shows the same progress percentage; the plan data stays profession-specific.
+    expect(new Set(fortschritte).size).toBe(1);
+    expect(fortschritte[0]).toBe(45);
+  });
+
+  it('D-032: jedes Konto zeigt den Startstand-Import und eine Rücknahme im Verlauf', () => {
+    for (const person of umgebung.seed.benutzer.filter((eintrag) => eintrag.rolle === 'LERNENDE')) {
+      const ausbildung = ausbildungVon(umgebung, person.login);
+      const ereignisse = umgebung.seed.stufenereignisse.filter(
+        (ereignis) => ereignis.ausbildungId === ausbildung.id,
+      );
+      expect(ereignisse.some((ereignis) => ereignis.aktion === 'UEBERNOMMEN')).toBe(true);
+      const ruecknahme = ereignisse.find((ereignis) => ereignis.aktion === 'ZURUECKGENOMMEN');
+      expect(ruecknahme).toBeDefined();
+      expect(ruecknahme?.begruendung).toBe('Versehentlich beim falschen Leistungsziel bestätigt.');
+    }
+  });
+
   it('D-022: die PiBS-Ausbildung kennt nur abgeschlossene Leistungsziele', async () => {
     const mia = ausbildungVon(umgebung, 'mia');
     const plan = umgebung.seed.vorlagen.find((vorlage) => vorlage.id === mia.vorlageId);
@@ -320,13 +367,13 @@ describe('Seed und Bildungsplan-Daten', () => {
     );
     expect(ereignisse.length).toBeGreaterThan(0);
     expect(ereignisse.every((ereignis) => ereignis.stufe === ABSCHLUSS_STUFE)).toBe(true);
-    expect(new Set(ereignisse.map((ereignis) => ereignis.aktion))).toEqual(new Set(['BESTAETIGT']));
+    expect(ereignisse.some((ereignis) => ereignis.aktion === 'BESTAETIGT')).toBe(true);
 
     await umgebung.sitzung.anmelden('mia');
     const ansicht = await umgebung.skilltree.laden(mia.id);
     expect(ansicht.stufenmodell).toBe('BINAER');
-    expect(ansicht.fortschritt).toBeGreaterThan(25);
-    expect(ansicht.fortschritt).toBeLessThan(45);
+    expect(ansicht.fortschritt).toBeGreaterThan(0);
+    expect(ansicht.fortschritt).toBeLessThan(100);
     const stufen = ansicht.bereiche.flatMap((bereich) =>
       bereich.kompetenzen.flatMap((kompetenz) =>
         kompetenz.leistungsziele.map((ziel) => ziel.stufe),

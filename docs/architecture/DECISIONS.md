@@ -544,3 +544,26 @@ reading that the human still has to confirm; it is also mirrored in
   three newest awards and does not depend on input order. The human chose recency over an invented
   badge value or rank order. The open badges stay sorted by progress as required.
 - Status: BESTÄTIGT
+
+## D-032 Comparable seed status for every learner account
+
+- Bezug: SPEC 9 (seed table), D-021, D-022, D-025, human request 2026-11-26; supersedes the seed
+  table and points 4–8 of SPEC 9 for the validation build
+- Entscheid: all four learner accounts (Nora/APP, Luca/PLA, Sara/MED, Mia/PiBS) share the same
+  training start 01.08.(SJ−1) (second training year), the same target progress of 45 %, the reached
+  Basislehrjahr milestone (27.06.SJ, no IPA/LAP), the same request pattern (two open requests nine
+  and three days old, one rejected request with a reason) and the same history pattern: a start-state
+  import at 01.08.SJ that folds every earlier active level into one `UEBERNOMMEN` event per
+  objective, plus one reversed confirmation about 30 days ago. Only the profession-specific plan
+  data, the profession-specific request texts and the PiBS binary stage model differ. The trainer
+  split (Daniel: Nora, Luca, Mia; Petra: Sara) and Nora's expired Petra assignment stay, so the coach
+  view and TF5 keep working.
+- Grund: the accounts are used as comparable cases in the scientific evaluation; test participants
+  must see the same status and the same features independent of the account and profession chosen.
+  Different training years, progress values and one-account-only artefacts (start-state import only
+  for Sara, reversal only for Nora, requests only for Nora) would have confounded the comparison.
+- Hinweis: PiBS keeps its binary model (D-022), so it has no stage-1/2 badges and no stage-2 request;
+  its BBC milestone is shown like for the apprentices (Q-019). The reversal and the import leave the
+  current level of every objective unchanged. `SEED_VERSION` rises to 3 so existing browsers reseed
+  (D-023). The seed table in SPEC 9 is not edited; this ADR is the current value set for the build.
+- Status: BESTÄTIGT (human decision in the session)

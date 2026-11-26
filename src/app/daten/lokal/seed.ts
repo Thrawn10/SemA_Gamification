@@ -4,6 +4,7 @@ import type {
   BadgeVergabe,
   Benutzer,
   Bestaetigungsanfrage,
+  BestaetigungsStufe,
   DatenbestandJson,
   Kompetenz,
   KompetenzAbhaengigkeit,
@@ -19,6 +20,7 @@ import type {
 } from '@skilltree/vertraege';
 import { ABSCHLUSS_STUFE, stufenmodellFuer } from '@skilltree/vertraege';
 import {
+  aktiveBestaetigungen,
   berechneBadgeVergaben,
   erstelleBadgeDefinitionen,
   indexierePlan,
@@ -33,9 +35,18 @@ const TAG = 86_400_000;
  * Bump when the deterministic demo data changes in a way that existing browsers must pick up.
  * `DatenbestandSpeicherAdapter` compares it with the value stored in the `meta` store and reseeds
  * when they differ (D-023). Version 1 introduced the PiBS learner and the binary stage model;
- * version 2 introduces the reduced badge set (D-025).
+ * version 2 introduces the reduced badge set (D-025); version 3 aligns every learner account to the
+ * same training year and the same progress share (D-032).
  */
-export const SEED_VERSION = 2;
+export const SEED_VERSION = 3;
+
+/**
+ * D-032: every learner account uses the same training start, target progress and demo pattern so
+ * test participants see the same status regardless of the account they log in with. Only the
+ * profession's plan data differs.
+ */
+const LEHRBEGINN_JAHR_OFFSET = -1;
+const ZIEL_FORTSCHRITT_PROZENT = 45;
 
 /** Deterministic PRNG (mulberry32) so the demo data is stable per person. */
 function zufall(seed: number): () => number {
@@ -115,6 +126,62 @@ interface SeedErgebnis {
   daten: DatenbestandJson;
   indexes: Map<string, PlanIndex>;
 }
+
+/** The trainer whose assignment covers `zeitpunkt`, else the learner's fallback trainer. */
+function akteurFuer(pfad: Lernpfad, zeitpunkt: Date): string {
+  const treffer = pfad.zuordnungen.find(
+    (zuordnung) =>
+      zuordnung.gueltigVon <= iso(zeitpunkt) &&
+      (!zuordnung.gueltigBis || zuordnung.gueltigBis >= iso(zeitpunkt)),
+  );
+  return treffer?.praxisbildnerId ?? pfad.akteurFallback;
+}
+
+interface AnfrageVorlage {
+  /** Open request for the top level («selbständig» / «abgeschlossen»). */
+  offenOben: string;
+  /** Second open request: «geübt» for three-stage plans, another top-level claim for PiBS. */
+  offenMitte: string;
+  /** Rejected request for the top level. */
+  abgelehnt: string;
+}
+
+/**
+ * D-032: every learner gets the same request pattern (two open, one rejected). Only the text is
+ * profession-specific so the request refers to the learner's own plan.
+ */
+const ANFRAGE_VORLAGEN: Readonly<Record<string, AnfrageVorlage>> = {
+  'INF-APP': {
+    offenOben:
+      'Im Projekt «Ferienplaner» habe ich die Anforderungen mit zwei Fachpersonen aufgenommen und als User Stories dokumentiert.',
+    offenMitte:
+      'Beim Aufbau unseres Testlabors habe ich die Netzwerkverbindungen selbständig geprüft und die Ergebnisse festgehalten.',
+    abgelehnt: 'Ich habe die Datenbankmigration allein durchgeführt und alles getestet.',
+  },
+  'INF-PLA': {
+    offenOben:
+      'Für die Ablösung unseres Ticketsystems habe ich die Anforderungen der Fachbereiche aufgenommen und priorisiert.',
+    offenMitte:
+      'Ich habe den Arbeitsplatz nach Anleitung eingerichtet und die Verbindung getestet.',
+    abgelehnt: 'Den Server habe ich ohne Absprache neu aufgesetzt und die alten Daten gelöscht.',
+  },
+  MED: {
+    offenOben:
+      'Für die Social-Media-Kampagne habe ich die Bildsprache festgelegt und die Entwürfe präsentiert.',
+    offenMitte:
+      'Beim Fotoshooting habe ich das Set gemäss Konzept eingerichtet und die Rohdaten gesichtet.',
+    abgelehnt:
+      'Die Website habe ich komplett neu gestaltet, ohne das Konzept mit der Kundin abzustimmen.',
+  },
+  'INF-PIBS': {
+    offenOben:
+      'Für die Transferarbeit habe ich die Anforderungen selbstständig erhoben und als User Stories dokumentiert.',
+    offenMitte:
+      'Im Praxisunternehmen habe ich die Datenbankabfragen für die Auswertung selbst entwickelt und getestet.',
+    abgelehnt:
+      'Die Transferarbeit habe ich ohne Literaturrecherche geschrieben und direkt eingereicht.',
+  },
+};
 
 export function erstelleSeedDaten(importe: readonly VorlageImport[], jetzt: Date): SeedErgebnis {
   const jetztIso = iso(jetzt);
@@ -253,9 +320,9 @@ export function erstelleSeedDaten(importe: readonly VorlageImport[], jetzt: Date
   }
 
   // ANNAHME: The validation build shows exactly one learner per MVP profession plus one PiBS
-  // student (D-022). The practice-trainer accounts stay in the seed as a hidden login, and the
-  // admin account stays internal (data management tests only); neither is offered on the login
-  // page (D-021).
+  // student (D-022), all at the same status (D-032). The practice-trainer accounts stay in the seed
+  // as a hidden login, and the admin account stays internal (data management tests only); neither is
+  // offered on the login page (D-021).
   const benutzer: Benutzer[] = [
     {
       id: 'u-nora',
@@ -286,12 +353,15 @@ export function erstelleSeedDaten(importe: readonly VorlageImport[], jetzt: Date
     { id: 'u-admin', login: 'admin', name: 'Admin', rolle: 'ADMIN' },
   ];
 
+  // D-032: all learners share the same training start (second training year) so the accounts are
+  // comparable; the plan differences come from the profession, not from the training stage.
+  const lehrbeginn = `${sj + LEHRBEGINN_JAHR_OFFSET}-08-01`;
   const ausbildungNora: Ausbildung = {
     id: 'az-nora',
     lernendeId: 'u-nora',
     lehrberufId: id('lb', 'INF-APP'),
     vorlageId: id('vorlage', 'INF-APP', 'v1'),
-    lehrbeginn: `${sj - 2}-08-01`,
+    lehrbeginn,
     aktiv: true,
   };
   const ausbildungLuca: Ausbildung = {
@@ -299,7 +369,7 @@ export function erstelleSeedDaten(importe: readonly VorlageImport[], jetzt: Date
     lernendeId: 'u-luca',
     lehrberufId: id('lb', 'INF-PLA'),
     vorlageId: id('vorlage', 'INF-PLA', 'v1'),
-    lehrbeginn: `${sj}-08-03`,
+    lehrbeginn,
     aktiv: true,
   };
   const ausbildungSara: Ausbildung = {
@@ -307,7 +377,7 @@ export function erstelleSeedDaten(importe: readonly VorlageImport[], jetzt: Date
     lernendeId: 'u-sara',
     lehrberufId: id('lb', 'MED'),
     vorlageId: id('vorlage', 'MED', 'v1'),
-    lehrbeginn: `${sj - 3}-08-01`,
+    lehrbeginn,
     aktiv: true,
   };
   const ausbildungMia: Ausbildung = {
@@ -315,45 +385,48 @@ export function erstelleSeedDaten(importe: readonly VorlageImport[], jetzt: Date
     lernendeId: 'u-mia',
     lehrberufId: id('lb', 'INF-PIBS'),
     vorlageId: id('vorlage', 'INF-PIBS', 'v1'),
-    lehrbeginn: `${sj - 1}-08-01`,
+    lehrbeginn,
     aktiv: true,
   };
   const ausbildungen = [ausbildungNora, ausbildungLuca, ausbildungSara, ausbildungMia];
 
+  // D-032: the trainer split stays (Daniel: Nora, Luca, Mia; Petra: Sara) so the coach view keeps
+  // two accounts. Nora's first-year assignment to Petra stays expired on purpose: TF5 checks that a
+  // lapsed assignment blocks confirmations.
   const zuordnungen: Zuordnung[] = [
     {
       id: 'z-nora-petra',
       ausbildungId: 'az-nora',
       praxisbildnerId: 'u-petra',
-      gueltigVon: `${sj - 2}-08-01`,
-      gueltigBis: `${sj - 1}-07-31T23:59:59.999Z`,
+      gueltigVon: lehrbeginn,
+      gueltigBis: `${sj}-07-31T23:59:59.999Z`,
     },
     {
       id: 'z-nora-daniel',
       ausbildungId: 'az-nora',
       praxisbildnerId: 'u-daniel',
-      gueltigVon: `${sj - 1}-08-01`,
+      gueltigVon: `${sj}-08-01`,
       gueltigBis: null,
     },
     {
       id: 'z-luca-daniel',
       ausbildungId: 'az-luca',
       praxisbildnerId: 'u-daniel',
-      gueltigVon: `${sj}-08-03`,
+      gueltigVon: lehrbeginn,
       gueltigBis: null,
     },
     {
       id: 'z-sara-petra',
       ausbildungId: 'az-sara',
       praxisbildnerId: 'u-petra',
-      gueltigVon: `${sj - 3}-08-01`,
+      gueltigVon: lehrbeginn,
       gueltigBis: null,
     },
     {
       id: 'z-mia-daniel',
       ausbildungId: 'az-mia',
       praxisbildnerId: 'u-daniel',
-      gueltigVon: `${sj - 1}-08-01`,
+      gueltigVon: lehrbeginn,
       gueltigBis: null,
     },
   ];
@@ -367,8 +440,8 @@ export function erstelleSeedDaten(importe: readonly VorlageImport[], jetzt: Date
       vorlageId: ausbildungNora.vorlageId,
       templateCode: 'INF-APP',
       stufenmodell: 'DREI_STUFEN',
-      ziel: 45,
-      von: new Date(`${ausbildungNora.lehrbeginn}T00:00:00.000Z`),
+      ziel: ZIEL_FORTSCHRITT_PROZENT,
+      von: new Date(`${lehrbeginn}T00:00:00.000Z`),
       bis: inTagen(jetzt, 4),
       zuordnungen: zuordnungen.filter((zuordnung) => zuordnung.ausbildungId === 'az-nora'),
       akteurFallback: 'u-daniel',
@@ -381,8 +454,8 @@ export function erstelleSeedDaten(importe: readonly VorlageImport[], jetzt: Date
       vorlageId: ausbildungLuca.vorlageId,
       templateCode: 'INF-PLA',
       stufenmodell: 'DREI_STUFEN',
-      ziel: 10,
-      von: new Date(`${ausbildungLuca.lehrbeginn}T00:00:00.000Z`),
+      ziel: ZIEL_FORTSCHRITT_PROZENT,
+      von: new Date(`${lehrbeginn}T00:00:00.000Z`),
       bis: inTagen(jetzt, 4),
       zuordnungen: zuordnungen.filter((zuordnung) => zuordnung.ausbildungId === 'az-luca'),
       akteurFallback: 'u-daniel',
@@ -395,8 +468,8 @@ export function erstelleSeedDaten(importe: readonly VorlageImport[], jetzt: Date
       vorlageId: ausbildungSara.vorlageId,
       templateCode: 'MED',
       stufenmodell: 'DREI_STUFEN',
-      ziel: 80,
-      von: new Date(`${ausbildungSara.lehrbeginn}T00:00:00.000Z`),
+      ziel: ZIEL_FORTSCHRITT_PROZENT,
+      von: new Date(`${lehrbeginn}T00:00:00.000Z`),
       bis: inTagen(jetzt, 4),
       zuordnungen: zuordnungen.filter((zuordnung) => zuordnung.ausbildungId === 'az-sara'),
       akteurFallback: 'u-petra',
@@ -410,8 +483,8 @@ export function erstelleSeedDaten(importe: readonly VorlageImport[], jetzt: Date
       templateCode: 'INF-PIBS',
       // D-022: the PiBS plan only knows open/completed, so `ziel` is the completed share.
       stufenmodell: 'BINAER',
-      ziel: 35,
-      von: new Date(`${ausbildungMia.lehrbeginn}T00:00:00.000Z`),
+      ziel: ZIEL_FORTSCHRITT_PROZENT,
+      von: new Date(`${lehrbeginn}T00:00:00.000Z`),
       bis: inTagen(jetzt, 4),
       zuordnungen: zuordnungen.filter((zuordnung) => zuordnung.ausbildungId === 'az-mia'),
       akteurFallback: 'u-daniel',
@@ -420,6 +493,8 @@ export function erstelleSeedDaten(importe: readonly VorlageImport[], jetzt: Date
 
   const stufenProAusbildung = new Map<string, Map<string, Stufe>>();
   const stufenereignisse: Stufenereignis[] = [];
+  /** D-032: start of the second training year; everything before it is imported as a start state. */
+  const importAm = `${sj}-08-01T00:00:00.000Z`;
 
   for (const pfad of pfade) {
     const random = zufall(hash(pfad.login));
@@ -458,14 +533,8 @@ export function erstelleSeedDaten(importe: readonly VorlageImport[], jetzt: Date
       const zeitpunkt = zufaelligerZeitpunkt(random, von, pfad.bis);
       return zeitpunkt;
     };
-    const akteurFuer = (zeitpunkt: Date): string => {
-      const treffer = pfad.zuordnungen.find(
-        (zuordnung) =>
-          zuordnung.gueltigVon <= iso(zeitpunkt) &&
-          (!zuordnung.gueltigBis || zuordnung.gueltigBis >= iso(zeitpunkt)),
-      );
-      return treffer?.praxisbildnerId ?? pfad.akteurFallback;
-    };
+    const akteur = (zeitpunkt: Date): string => akteurFuer(pfad, zeitpunkt);
+    const ereignisse: Stufenereignis[] = [];
 
     for (const [zielId, stufe] of stufen) {
       if (stufe === 0) {
@@ -476,13 +545,13 @@ export function erstelleSeedDaten(importe: readonly VorlageImport[], jetzt: Date
         const zeitpunkt = zeitpunktFuer(new Date(pfad.von.getTime() + 25 * TAG));
         const kommentar =
           random() < 0.3 ? KOMMENTARE[Math.floor(random() * KOMMENTARE.length)] : undefined;
-        stufenereignisse.push({
+        ereignisse.push({
           id: id('seed', pfad.login, String(laufendeNummer++)),
           ausbildungId: pfad.ausbildung.id,
           leistungszielId: zielId,
           stufe: ABSCHLUSS_STUFE,
           aktion: 'BESTAETIGT',
-          akteurId: akteurFuer(zeitpunkt),
+          akteurId: akteur(zeitpunkt),
           zeitpunkt: iso(zeitpunkt),
           ...(kommentar ? { kommentar } : {}),
         });
@@ -512,97 +581,104 @@ export function erstelleSeedDaten(importe: readonly VorlageImport[], jetzt: Date
         von = new Date(zeitpunkt.getTime() + 60_000);
         const kommentar =
           random() < 0.3 ? KOMMENTARE[Math.floor(random() * KOMMENTARE.length)] : undefined;
-        stufenereignisse.push({
+        ereignisse.push({
           id: id('seed', pfad.login, String(laufendeNummer++)),
           ausbildungId: pfad.ausbildung.id,
           leistungszielId: zielId,
           stufe: kandidat.stufe,
           aktion: 'BESTAETIGT',
-          akteurId: akteurFuer(zeitpunkt),
+          akteurId: akteur(zeitpunkt),
           zeitpunkt: iso(zeitpunkt),
           ...(kommentar ? { kommentar } : {}),
         });
       }
     }
-  }
 
-  // Sara: events before the start-state import become UEBERNOMMEN per Leistungsziel.
-  const saraCutoff = `${sj - 1}-09-01T00:00:00.000Z`;
-  const saraEreignisse = stufenereignisse.filter((ereignis) => ereignis.ausbildungId === 'az-sara');
-  const vorCutoff = saraEreignisse.filter((ereignis) => ereignis.zeitpunkt < saraCutoff);
-  const nachCutoff = saraEreignisse.filter((ereignis) => ereignis.zeitpunkt >= saraCutoff);
-  const hoechsteProZiel = new Map<string, Stufe>();
-  for (const ereignis of vorCutoff) {
-    if (ereignis.stufe > (hoechsteProZiel.get(ereignis.leistungszielId) ?? 0)) {
-      hoechsteProZiel.set(ereignis.leistungszielId, ereignis.stufe);
+    // D-032: every learner got the same platform takeover at the start of the second training
+    // year. Earlier confirmations become one UEBERNOMMEN event per objective with the highest
+    // active level, so the current status does not change and all accounts show the same pattern.
+    const vorImport = ereignisse.filter((ereignis) => ereignis.zeitpunkt < importAm);
+    const nachImport = ereignisse.filter((ereignis) => ereignis.zeitpunkt >= importAm);
+    const hoechsteProZiel = new Map<string, BestaetigungsStufe>();
+    for (const ereignis of aktiveBestaetigungen(vorImport)) {
+      if (ereignis.stufe > (hoechsteProZiel.get(ereignis.leistungszielId) ?? 0)) {
+        hoechsteProZiel.set(ereignis.leistungszielId, ereignis.stufe);
+      }
     }
-  }
-  for (const [zielId, stufe] of hoechsteProZiel) {
-    nachCutoff.push({
-      id: id('seed', 'sara', 'start', zielId),
-      ausbildungId: 'az-sara',
+    const importEreignisse: Stufenereignis[] = [...hoechsteProZiel].map(([zielId, stufe]) => ({
+      id: id('seed', pfad.login, 'start', zielId),
+      ausbildungId: pfad.ausbildung.id,
       leistungszielId: zielId,
-      stufe: stufe as 1 | 2 | 3,
+      stufe,
       aktion: 'UEBERNOMMEN',
       akteurId: 'u-admin',
-      zeitpunkt: saraCutoff,
+      zeitpunkt: importAm,
       kommentar: 'Startstand aus dem Bildungsplan übernommen.',
-    });
-  }
-  const ohneSara = stufenereignisse.filter((ereignis) => ereignis.ausbildungId !== 'az-sara');
-  stufenereignisse.length = 0;
-  stufenereignisse.push(...ohneSara, ...nachCutoff);
+    }));
 
-  // Nora: a reversed confirmation stays visible in the history (SPEC 9 point 7).
-  const noraStufen = stufenProAusbildung.get('az-nora')!;
-  const noraZiel = [...noraStufen.entries()].find(([, stufe]) => stufe === 2)?.[0];
-  if (noraZiel) {
-    const t1 = iso(inTagen(jetzt, 30));
-    const t2 = iso(inTagen(jetzt, 29));
-    stufenereignisse.push({
-      id: 'seed-nora-ruecknahme-3',
-      ausbildungId: 'az-nora',
-      leistungszielId: noraZiel,
-      stufe: 3,
-      aktion: 'BESTAETIGT',
-      akteurId: 'u-daniel',
-      zeitpunkt: t1,
-      kommentar: 'Im Projekt selbständig umgesetzt.',
-    });
-    stufenereignisse.push({
-      id: 'seed-nora-ruecknahme-r',
-      ausbildungId: 'az-nora',
-      leistungszielId: noraZiel,
-      stufe: 3,
-      aktion: 'ZURUECKGENOMMEN',
-      akteurId: 'u-daniel',
-      zeitpunkt: t2,
-      begruendung: 'Versehentlich beim falschen Leistungsziel bestätigt.',
-      refEreignisId: 'seed-nora-ruecknahme-3',
-    });
+    stufenereignisse.push(...nachImport, ...importEreignisse);
+
+    // D-032: one reversed confirmation per learner. The candidate is not yet at its top level, so
+    // the extra confirmation and its reversal leave the current status unchanged while the history
+    // shows the reversal (SPEC 9 point 7).
+    const ruecknahmeKandidat =
+      [...stufen.entries()].find(
+        ([, stufe]) => stufe === (pfad.stufenmodell === 'BINAER' ? 0 : 2),
+      )?.[0] ??
+      (pfad.stufenmodell === 'DREI_STUFEN'
+        ? [...stufen.entries()].find(([, stufe]) => stufe === 1)?.[0]
+        : undefined);
+    if (ruecknahmeKandidat) {
+      const aktuelleStufe = stufen.get(ruecknahmeKandidat) ?? 0;
+      const stufe =
+        pfad.stufenmodell === 'BINAER'
+          ? ABSCHLUSS_STUFE
+          : (Math.min(ABSCHLUSS_STUFE, aktuelleStufe + 1) as BestaetigungsStufe);
+      const jetztMs = jetzt.getTime();
+      const bestaetigtAm = new Date(
+        Math.min(Math.max(jetztMs - 30 * TAG, Date.parse(importAm)), jetztMs - 2 * 60_000),
+      );
+      const zurueckAm = new Date(Math.min(bestaetigtAm.getTime() + TAG, jetztMs - 60_000));
+      const bestaetigungId = id('seed', pfad.login, 'ruecknahme');
+      stufenereignisse.push({
+        id: bestaetigungId,
+        ausbildungId: pfad.ausbildung.id,
+        leistungszielId: ruecknahmeKandidat,
+        stufe,
+        aktion: 'BESTAETIGT',
+        akteurId: akteur(bestaetigtAm),
+        zeitpunkt: iso(bestaetigtAm),
+        kommentar: 'Im Projekt selbständig umgesetzt.',
+      });
+      stufenereignisse.push({
+        id: `${bestaetigungId}-r`,
+        ausbildungId: pfad.ausbildung.id,
+        leistungszielId: ruecknahmeKandidat,
+        stufe,
+        aktion: 'ZURUECKGENOMMEN',
+        akteurId: akteur(zurueckAm),
+        zeitpunkt: iso(zurueckAm),
+        begruendung: 'Versehentlich beim falschen Leistungsziel bestätigt.',
+        refEreignisId: bestaetigungId,
+      });
+    }
   }
 
-  // Milestones.
-  const meilensteinereignisse: MeilensteinEreignis[] = [
-    {
-      id: 'seed-ms-nora-bbc',
-      ausbildungId: 'az-nora',
+  // D-032: every learner has reached the Basislehrjahr milestone at the end of the first year
+  // (27.06.SJ) through their trainer at that time. Nobody has IPA or LAP yet.
+  const bbcAm = `${sj}-06-27T10:00:00.000Z`;
+  const meilensteinereignisse: MeilensteinEreignis[] = [];
+  for (const pfad of pfade) {
+    meilensteinereignisse.push({
+      id: id('seed', 'ms', pfad.login, 'bbc'),
+      ausbildungId: pfad.ausbildung.id,
       meilenstein: 'BBC',
       aktion: 'ERREICHT',
-      akteurId: 'u-petra',
-      zeitpunkt: `${sj - 1}-06-27T10:00:00.000Z`,
+      akteurId: akteurFuer(pfad, new Date(bbcAm)),
+      zeitpunkt: bbcAm,
       kommentar: 'Basislehrjahr erfolgreich abgeschlossen.',
-    },
-    {
-      id: 'seed-ms-sara-bbc',
-      ausbildungId: 'az-sara',
-      meilenstein: 'BBC',
-      aktion: 'ERREICHT',
-      akteurId: 'u-petra',
-      zeitpunkt: `${sj - 2}-06-30T10:00:00.000Z`,
-      kommentar: 'Basislehrjahr erfolgreich abgeschlossen.',
-    },
-  ];
+    });
+  }
 
   // Requests.
   const anfragen: Bestaetigungsanfrage[] = [];
@@ -646,66 +722,40 @@ export function erstelleSeedDaten(importe: readonly VorlageImport[], jetzt: Date
     });
   };
 
-  const nora = pfade[0];
-  const luca = pfade[1];
-  const sara = pfade[2];
-  const mia = pfade[3];
-
-  anfrage(
-    'nora-1',
-    nora,
-    naechstesZiel(nora, 3, 'offen'),
-    3,
-    'Im Projekt «Ferienplaner» habe ich die Anforderungen mit zwei Fachpersonen aufgenommen und als User Stories dokumentiert.',
-    9,
-  );
-  anfrage(
-    'nora-2',
-    nora,
-    naechstesZiel(nora, 2, 'offen'),
-    2,
-    'Beim Aufbau unseres Testlabors habe ich die Netzwerkverbindungen selbständig geprüft und die Ergebnisse festgehalten.',
-    3,
-  );
-  const noraAbgelehnt = naechstesZiel(nora, 3, 'abgelehnt');
-  if (noraAbgelehnt) {
-    anfragen.push({
-      id: 'anfrage-nora-3',
-      ausbildungId: 'az-nora',
-      leistungszielId: noraAbgelehnt,
-      zielstufe: 3,
-      text: 'Ich habe die Datenbankmigration allein durchgeführt und alles getestet.',
-      status: 'ABGELEHNT',
-      erstelltAm: iso(inTagen(jetzt, 14)),
-      beantwortetAm: iso(inTagen(jetzt, 12)),
-      beantwortetVon: 'u-daniel',
-      antwort: 'Bitte genauer beschreiben, was du gemacht hast.',
-    });
+  // D-032: identical request pattern for every learner (two open, one rejected with a reason);
+  // only the text and the plan-specific target levels differ (PiBS only knows stage 3).
+  for (const pfad of pfade) {
+    const vorlage = ANFRAGE_VORLAGEN[pfad.templateCode];
+    if (!vorlage) {
+      throw new Error(`Seed: Anfrage-Vorlagen für ${pfad.templateCode} fehlen.`);
+    }
+    const binaer = pfad.stufenmodell === 'BINAER';
+    const mittlereStufe: 2 | 3 = binaer ? 3 : 2;
+    anfrage(`${pfad.login}-1`, pfad, naechstesZiel(pfad, 3, 'offen'), 3, vorlage.offenOben, 9);
+    anfrage(
+      `${pfad.login}-2`,
+      pfad,
+      naechstesZiel(pfad, mittlereStufe, 'offen'),
+      mittlereStufe,
+      vorlage.offenMitte,
+      3,
+    );
+    const abgelehnt = naechstesZiel(pfad, 3, 'abgelehnt');
+    if (abgelehnt) {
+      anfragen.push({
+        id: `anfrage-${pfad.login}-3`,
+        ausbildungId: pfad.ausbildung.id,
+        leistungszielId: abgelehnt,
+        zielstufe: 3,
+        text: vorlage.abgelehnt,
+        status: 'ABGELEHNT',
+        erstelltAm: iso(inTagen(jetzt, 14)),
+        beantwortetAm: iso(inTagen(jetzt, 12)),
+        beantwortetVon: akteurFuer(pfad, jetzt),
+        antwort: 'Bitte genauer beschreiben, was du gemacht hast.',
+      });
+    }
   }
-  anfrage(
-    'luca-1',
-    luca,
-    naechstesZiel(luca, 2, 'offen'),
-    2,
-    'Ich habe den Arbeitsplatz nach Anleitung eingerichtet und die Verbindung getestet.',
-    5,
-  );
-  anfrage(
-    'sara-1',
-    sara,
-    naechstesZiel(sara, 3, 'offen'),
-    3,
-    'Für die Social-Media-Kampagne habe ich die Bildsprache festgelegt und die Entwürfe präsentiert.',
-    6,
-  );
-  anfrage(
-    'mia-1',
-    mia,
-    naechstesZiel(mia, 3, 'offen'),
-    3,
-    'Für die Transferarbeit habe ich die Anforderungen selbstständig erhoben und als User Stories dokumentiert.',
-    3,
-  );
 
   // Badge allocations derive from the events (R-B5).
   const badgeVergaben: BadgeVergabe[] = [];

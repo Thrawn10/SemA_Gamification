@@ -10,6 +10,25 @@ accounts (APP, PLA, MED and PiBS) and keeps the practice-trainer role behind a h
 the remaining accessibility polish). The spec in [`spec/SPEC.md`](spec/SPEC.md) is still the source of
 truth.
 
+## Gleicher Seed-Status für alle Nachwuchskräfte (2026-11-26)
+
+- Human request: for the scientific evaluation every learner account must show the same status and
+  the same demo features; only the profession (plan data) should differ. Recorded as D-032.
+- All four learners (Nora/APP, Luca/PLA, Sara/MED, Mia/PiBS) now start on 01.08.(SJ−1) (second
+  training year) with the same target progress of 45 %. The old values (3rd/1st/4th/2nd year,
+  45/10/80/35 %) are gone. `SEED_VERSION` rises to 3, so existing browsers reseed (D-023).
+- Every account has the same demo pattern: the Basislehrjahr milestone reached on 27.06.SJ by the
+  trainer valid at that time (no IPA/LAP), two open requests (9 and 3 days old) plus one rejected
+  request with a reason, a start-state import at 01.08.SJ that folds the first year into one
+  `UEBERNOMMEN` event per objective, and one reversed confirmation about 30 days ago. Only the
+  request texts stay profession-specific; PiBS keeps its binary model (no stage-2 request).
+- The fold only uses active confirmations, so the import and the reversal never change the current
+  level. Trainer split and Nora's expired Petra assignment stay (TF5, coach view).
+- Requirements covered: D-032 (seed), building on D-021/D-022/D-025. Tests: 132 in 25 files green,
+  including two new D-032 tests (same Lehrbeginn, progress 45 % and request/milestone pattern for
+  all learners; import and reversal in every account). `ng build`, `npm run check:components` and
+  Prettier are green.
+
 ## Badge tab: podium and collapsed not-yet-reached badges (2026-11-26)
 
 - Human request: present achieved badges more prominently and make not-yet-achieved badges less
