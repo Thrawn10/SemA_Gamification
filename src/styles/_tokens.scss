@@ -1,28 +1,64 @@
 :root {
   color-scheme: light dark;
 
-  --farbe-hintergrund: #f4f6f8;
+  /*
+   * D-030: warm "paper" palette from the V2 single-page prototype. The surface stays light and the
+   * ink is warm slate, so the area colours and the amber accent read as game elements instead of a
+   * dashboard. Contrast pairs are documented in the ADR; text tokens keep WCAG AA.
+   */
+  --farbe-hintergrund: #faf7f2;
   --farbe-flaeche: #ffffff;
-  --farbe-flaeche-leise: #eef1f4;
-  --farbe-text: #16202b;
-  --farbe-text-leise: #556170;
-  --farbe-rand: #d7dde4;
-  --farbe-rand-stark: #7f8a99;
-  --farbe-akzent: #1f6f5c;
+  --farbe-flaeche-leise: #f6f1e6;
+  --farbe-text: #2f3e46;
+  --farbe-text-leise: #57666e;
+  --farbe-rand: #e6ddc9;
+  --farbe-rand-stark: #95836a;
+  --farbe-akzent: #a35c00;
   --farbe-akzent-text: #ffffff;
-  --farbe-akzent-leise: #e3f1ec;
-  --farbe-hover: #e9edf1;
+  --farbe-akzent-leise: #fdf0d8;
+  --farbe-hover: #f2ebdc;
   --farbe-fokus: #0b5fbe;
   --farbe-flaeche-erhoben: #ffffff;
-  --farbe-ring-spur: #c6cfd9;
-  --farbe-kante-offen: #7f8a99;
+  --farbe-ring-spur: #9c8a70;
+  --farbe-kante-offen: #95836a;
+
+  /* Area palette of the tree (D-030): fill, border and the text colour that sits on the fill. */
+  --bereich-1: #e8a33d;
+  --bereich-1-rand: #8a5a0c;
+  --bereich-1-auf: #2f3e46;
+  --bereich-2: #37bdd8;
+  --bereich-2-rand: #0b6a80;
+  --bereich-2-auf: #2f3e46;
+  --bereich-3: #31c489;
+  --bereich-3-rand: #11704a;
+  --bereich-3-auf: #2f3e46;
+  --bereich-4: #7c5ce0;
+  --bereich-4-rand: #4b2fa8;
+  --bereich-4-auf: #ffffff;
+  --bereich-5: #b54e16;
+  --bereich-5-rand: #7a320c;
+  --bereich-5-auf: #ffffff;
+  --bereich-6: #c23d5c;
+  --bereich-6-rand: #8f2340;
+  --bereich-6-auf: #ffffff;
+  --bereich-7: #3f6fd1;
+  --bereich-7-rand: #24458c;
+  --bereich-7-auf: #ffffff;
+  --bereich-8: #1f6f6a;
+  --bereich-8-rand: #14504c;
+  --bereich-8-auf: #ffffff;
 
   --ampel-rot: #b3261e;
   --ampel-rot-flaeche: #fbe9e7;
-  --ampel-orange: #9a5b00;
-  --ampel-orange-flaeche: #fff2dd;
-  --ampel-gruen: #246b3a;
-  --ampel-gruen-flaeche: #e4f4e8;
+  --ampel-orange: #92650a;
+  --ampel-orange-flaeche: #fdf1da;
+  --ampel-gruen: #1e7a4c;
+  --ampel-gruen-flaeche: #e3f3e8;
+
+  /* "Noch nicht dran": a solid muted hexagon that recedes without disappearing (D-030). */
+  --knoten-spaeter-flaeche: #4a5a63;
+  --knoten-spaeter-rand: #36444b;
+  --knoten-spaeter-auf: #f4f0e6;
 
   --farbe-gefahr: #b3261e;
   --farbe-gefahr-flaeche: #fbe9e7;
@@ -46,40 +82,57 @@
   --radius-gross: 1rem;
   --radius-rund: 999px;
 
-  --schatten-karte: 0 1px 2px rgb(16 24 40 / 6%), 0 8px 24px rgb(16 24 40 / 5%);
-  --schatten-schwebend: 0 2px 6px rgb(16 24 40 / 8%), 0 14px 36px rgb(16 24 40 / 14%);
-  --schrift: 'Segoe UI', system-ui, -apple-system, 'Helvetica Neue', Arial, sans-serif;
-  --schrift-mono: 'Cascadia Mono', 'SFMono-Regular', Consolas, monospace;
+  --schatten-karte: 0 1px 2px rgb(58 46 24 / 6%), 0 8px 24px rgb(58 46 24 / 6%);
+  --schatten-schwebend: 0 2px 6px rgb(58 46 24 / 10%), 0 14px 36px rgb(58 46 24 / 14%);
+
+  --schrift: 'Inter', 'Segoe UI', system-ui, -apple-system, 'Helvetica Neue', Arial, sans-serif;
+  --schrift-display: 'Chakra Petch', 'Inter', 'Segoe UI', system-ui, sans-serif;
+  --schrift-mono: 'JetBrains Mono', 'Cascadia Mono', 'SFMono-Regular', Consolas, monospace;
   --max-breite: 1280px;
   --max-breite-breit: 1720px;
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --farbe-hintergrund: #10151b;
-    --farbe-flaeche: #182028;
-    --farbe-flaeche-leise: #212b35;
-    --farbe-text: #e9eef4;
-    --farbe-text-leise: #a7b3c1;
-    --farbe-rand: #2c3743;
-    --farbe-rand-stark: #6b7b8f;
-    --farbe-akzent: #6fd0b4;
-    --farbe-akzent-text: #08251e;
-    --farbe-akzent-leise: #163a32;
-    --farbe-hover: #222d38;
+    /* D-030: warm ink instead of blue-black, so the paper palette survives dark mode. */
+    --farbe-hintergrund: #171613;
+    --farbe-flaeche: #211f1a;
+    --farbe-flaeche-leise: #2a2721;
+    --farbe-text: #f2ece0;
+    --farbe-text-leise: #b8ad99;
+    --farbe-rand: #3a352c;
+    --farbe-rand-stark: #8a7f6c;
+    --farbe-akzent: #f0b45c;
+    --farbe-akzent-text: #241a06;
+    --farbe-akzent-leise: #3a2d17;
+    --farbe-hover: #302c24;
     --farbe-fokus: #7ab7ff;
-    --farbe-flaeche-erhoben: #212b35;
-    --farbe-ring-spur: #3a4653;
-    --farbe-kante-offen: #6b7b8f;
+    --farbe-flaeche-erhoben: #2a2721;
+    --farbe-ring-spur: #7a6f5c;
+    --farbe-kante-offen: #8a7f6c;
 
-    --ampel-rot: #ff8a80;
+    /* On the dark surface the bright fill doubles as the visible border. */
+    --bereich-1-rand: #f0c47a;
+    --bereich-2-rand: #7fd8ea;
+    --bereich-3-rand: #7fd6a0;
+    --bereich-4-rand: #b8a2ff;
+    --bereich-5-rand: #f09a6a;
+    --bereich-6-rand: #f08aa2;
+    --bereich-7-rand: #8fb0f0;
+    --bereich-8-rand: #6fc9c2;
+
+    --ampel-rot: #ff9a8f;
     --ampel-rot-flaeche: #3a1b19;
     --ampel-orange: #ffc46b;
     --ampel-orange-flaeche: #3a2a12;
-    --ampel-gruen: #8be0a4;
+    --ampel-gruen: #7fd6a0;
     --ampel-gruen-flaeche: #14321d;
 
-    --farbe-gefahr: #ff8a80;
+    --knoten-spaeter-flaeche: #4a4436;
+    --knoten-spaeter-rand: #7a7264;
+    --knoten-spaeter-auf: #e6ddc9;
+
+    --farbe-gefahr: #ff9a8f;
     --farbe-gefahr-flaeche: #3a1b19;
 
     --ctl: #c4b5fd;

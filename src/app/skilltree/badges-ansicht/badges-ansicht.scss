@@ -1,3 +1,21 @@
+.badges {
+  display: flex;
+  flex-direction: column;
+  gap: var(--abstand-4);
+}
+
+.badges__kopf {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--abstand-3);
+}
+
+.badges__kopf h2 {
+  font-size: 1.35rem;
+}
+
 .badges__stand {
   display: grid;
   gap: var(--abstand-1);
@@ -8,4 +26,91 @@
   margin: 0;
   color: var(--farbe-text-leise);
   font-size: 0.95rem;
+}
+
+.badges__titel {
+  font-size: 1.05rem;
+}
+
+.badges__untertitel {
+  margin-block-start: var(--abstand-2);
+  color: var(--farbe-text-leise);
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.badges__alle-erreicht {
+  padding: var(--abstand-3) var(--abstand-4);
+  border: 1px solid var(--ampel-gruen);
+  border-radius: var(--radius-klein);
+  background: var(--ampel-gruen-flaeche);
+  font-weight: 600;
+}
+
+/* Collapsed by default so badges that are not reached yet do not compete with earned ones. */
+.badges__nicht-erreicht {
+  border: 1px solid var(--farbe-rand);
+  border-radius: var(--radius-mittel);
+  background: var(--farbe-flaeche);
+}
+
+.badges__panel-kopf {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--abstand-3);
+  min-block-size: 3.25rem;
+  padding: var(--abstand-3) var(--abstand-4);
+  border-start-start-radius: calc(var(--radius-mittel) - 1px);
+  border-start-end-radius: calc(var(--radius-mittel) - 1px);
+  color: var(--farbe-text-leise);
+  font-weight: 700;
+  cursor: pointer;
+  list-style: none;
+  /* Keep the focused summary clear of the sticky header at narrow widths. */
+  scroll-margin-block-start: 7rem;
+}
+
+.badges__panel-kopf .badges__titel {
+  font-size: inherit;
+}
+
+.badges__panel-kopf:hover {
+  background: var(--farbe-hover);
+}
+
+.badges__panel-kopf::-webkit-details-marker {
+  display: none;
+}
+
+.badges__panel-kopf::after {
+  content: '';
+  flex: none;
+  inline-size: 0.55rem;
+  block-size: 0.55rem;
+  border-inline-end: 2px solid currentColor;
+  border-block-end: 2px solid currentColor;
+  transform: rotate(45deg) translateY(-2px);
+  transition: transform 120ms ease;
+}
+
+.badges__nicht-erreicht[open] .badges__panel-kopf::after {
+  transform: rotate(225deg) translateY(-2px);
+}
+
+.badges__nicht-erreicht[open] .badges__panel-kopf {
+  border-block-end: 1px solid var(--farbe-rand);
+}
+
+.badges__panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--abstand-5);
+  padding: var(--abstand-4);
+}
+
+.badges__gruppe {
+  display: flex;
+  flex-direction: column;
+  gap: var(--abstand-3);
 }

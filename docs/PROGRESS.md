@@ -1,6 +1,6 @@
 # Progress
 
-Last updated: 2026-11-04
+Last updated: 2026-11-26
 
 ## Current phase
 
@@ -9,6 +9,79 @@ accounts (APP, PLA, MED and PiBS) and keeps the practice-trainer role behind a h
 (D-021, D-022, Q-018). M6 (admin route and file upload) was removed; M7 is in progress (Playwright and
 the remaining accessibility polish). The spec in [`spec/SPEC.md`](spec/SPEC.md) is still the source of
 truth.
+
+## Badge tab: podium and collapsed not-yet-reached badges (2026-11-26)
+
+- Human request: present achieved badges more prominently and make not-yet-achieved badges less
+  prominent, with a podium for the top three and an expansion panel for the rest. The human chose
+  the podium order in the session: most recently awarded, newest in the centre (D-031, Q-026).
+- New shared UI component `st-badge-podium` puts the three newest earned badges on stepped plinths,
+  newest in the centre. DOM order stays newest-first for screen readers; CSS only moves rank 1 to
+  the middle. Place numbers are visible and prefixed with an SR-only «Platz»; the plinths are
+  decorative. The podium becomes a ranked single-column list below 720 px.
+- `st-badge-karte` gains a `darstellung="podium"` variant (vertical card, larger medal, minimum
+  height) and keeps its existing standard layout. Earned badges beyond the top three stay in the
+  grid below the podium.
+- Badges that are not currently reached (inactive and open) moved into a native `<details>` panel
+  labelled «Noch nicht erreicht (n)», collapsed by default. Inside, inactive badges come first,
+  then open badges sorted by progress, preserving the S-A07 order. When every badge is earned, the
+  tab says so instead of rendering the panel.
+- Accessibility follow-ups from the reviewer: the panel label is an `<h3>` inside `<summary>` so
+  heading navigation finds it, the remaining-earned grid is a labelled `role="group"`, the podium
+  and empty-state copy is role-neutral (coaches see the same component), and each card `article`
+  is named by its title heading.
+- Requirements covered: S-A07, R-B7, SPEC 8.4, D-031. Tests: 130 in 25 files green (explicit
+  recency ordering, podium cap at three, collapsed panel order, podium card variant). `ng build`,
+  `npm run check:components` and Prettier are green.
+- Verified in headless Chrome at 1440×1200, 800×1000 and 390×900: three-card podium with the
+  newest in the centre, the remaining earned card below, the collapsed panel at the bottom, and
+  the opened panel with the 14 open badges; the mobile podium becomes a ranked single-column list.
+  The demo bar's pre-existing overflow at 390 px is unchanged.
+
+## Warme Palette und Sechseck-Knoten aus dem V2-Prototyp (2026-11-26)
+
+- Human request: the cool grey/green palette and the busy circular tree were not convincing. The
+  human supplied a new single-page prototype (`Thrawn10/PrototypeGamificationV2`) and asked to keep
+  the vertical column layout but streamline the tree like that prototype; the badges tab is out of
+  scope. Confirmed in the session: palette for the whole app, columns stay, Google Fonts allowed.
+  Recorded as D-030 and Q-025.
+- Palette: `_tokens.scss` now uses warm paper surfaces (`#faf7f2` background, white panels, ink
+  `#2f3e46`), a dark amber accent (`#a35c00`) and warm dark-mode values. Eight `--bereich-1…8`
+  triples (fill, border, text-on-fill) replace plan-specific colours and cover APP (5), PLA/MED (6)
+  and PiBS (8) without repetition; the text-on-fill pair is chosen per area so the code stays AA on
+  the fill. The violet control bar keeps its reserved `--ctl-*` tokens (D-006).
+- Typography: Inter (body), Chakra Petch (headings, milestones, brand) and JetBrains Mono (codes)
+  are loaded in `src/index.html`; `--schrift`, `--schrift-display` and `--schrift-mono` keep system
+  fallbacks. `h1`/`h2` and the brand use the display face globally.
+- Tree: `skilltree-graph` renders every competence as a hexagon inside the existing progress ring
+  (`viewBox 0 0 60 60`, ring `r=27`, area fill + area border + area text). The code sits in the
+  hexagon, the official title stays to the right with a three-line clamp. Area bases are hexagons in
+  their area colour; Bbc/IPA/LAP are amber hexagons (filled when reached, pale when not). The card
+  is a dotted white paper sheet; edges use a background casing, the area's darker border colour when
+  reached and a dashed grey when open, without arrowheads. `ABGESCHLOSSEN` is a filled area-coloured
+  hexagon, `NAECHSTER` a dashed area-coloured hexagon with a soft halo, `SPAETER` a solid muted
+  hexagon; the traffic-light ring and the ✓/▶/… corner badges are unchanged.
+- Geometry: columns, `ZEILENABSTAND = 84`, lanes and routing are unchanged. `KNOTEN_ANKER` moves
+  from 22 to 30 px so edges start outside the larger node; the columns shift 4 px right so the left
+  focus ring stays visible, and the long-jump `VERWEIS` gutter is derived from the anchor so it does
+  not cross a neighbouring ring. `baum-geometrie.ts` exports the anchor and the graph uses it for
+  every in-area and milestone edge.
+- Review fixes (`a11y-reviewer`, `code-reviewer`): the area-base focus/selection ring moved to an
+  unclipped wrapper (`clip-path` had hidden it, WCAG 2.4.7); reached edges use the `-rand` tokens
+  (fill tokens were only 1.9–2.1:1 on paper, WCAG 1.4.11); the progress track is raised to ≥ 3:1;
+  the node `aria-label` names its area; the pannable card references its keyboard hint; the canvas
+  is a white sheet with a 3.4:1 border; the legend names the fill/dash states and the request badge
+  and its "erreicht" sample is neutral; the milestone colour comes from the typed edge type.
+- Requirements covered: S-A02, S-A03, S-A04, R-E1 (presentation only), SPEC 8.2/8.5, D-030.
+- Tests: 123 in 24 files green. The graph spec gains a hexagon/area-token test (every node renders
+  `.graph__hex` with the 60×60 points, `pathLength=100` and a `--bereich-*` pair; the footer has one
+  area swatch per area; the area base wraps its clipped hexagon in an unclipped symbol) and an
+  eight-colour-cycle test that pins the PiBS wrap. `ng build`, `npm run check:components` and
+  Prettier are green.
+- Verified in headless Chrome at 1600×1100, 1920×1200 and 390×900: warm palette on login, skilltree,
+  sidebar and coach overview; hexagons and area colours read across the tree; the dashed "next"
+  node, muted "later" nodes and filled "done" node stay distinct; IPA/LAP/Bbc remain readable;
+  mobile keeps the centred, scrollable tree.
 
 ## Milestones
 
@@ -25,36 +98,40 @@ truth.
 
 ## Task status
 
-| Task ID      | Title                                                                | Requirements                                          | Feature folder              | Status  | Notes                                                                         |
-| ------------ | -------------------------------------------------------------------- | ----------------------------------------------------- | --------------------------- | ------- | ----------------------------------------------------------------------------- |
-| setup-agents | Split the agent bundle into OpenCode agents, commands and role docs  | —                                                     | `.opencode/`, `docs/agents` | done    | `.opencode/`, `docs/agents/`, `docs/AGENT-SETUP.md`                           |
-| rules-core   | Stages, progress, traffic light, plan index, milestones, badges      | R-S1–R-S6, R-F1–R-F6, R-M1–R-M3, R-B1–R-B8, R-T1–R-T4 | `packages/regeln`           | done    | 21 tests                                                                      |
-| contracts    | DTOs, commands, results, error codes, German labels                  | SPEC Kap. 6                                           | `packages/vertraege`        | done    | `@skilltree/vertraege`                                                        |
-| fixtures     | Generate APP/PLA/MED template JSON from the spec appendices          | SPEC 7.4, T-V5                                        | `tools/`, `public/vorlagen` | done    | counts 5/25/145, 6/33/177, 6/24/158                                           |
-| data-layer   | Ports, IndexedDB adapter, per-port adapters, session store, seed     | SPEC 0.7, N-12, Kap. 9                                | `src/app/daten`             | done    | deterministic seed, 4 plans, 4 visible learner accounts                       |
-| app-services | Access rules, session, skilltree, confirmation, requests, milestones | SPEC 10.2 (TF4, TF5, TF8, TF13–TF15, TF20, TF21)      | `src/app/dienste`           | done    | `Zugriff`, `SitzungDienst`, `SkilltreeDienst`, …                              |
-| mock-data    | Preloaded seed, four learner accounts, hidden trainer login          | N-10, N-11, D-021, D-022                              | `src/app/daten/lokal`       | done    | APP/PLA/MED/PiBS with events, requests, history, badges                       |
-| learner-ui   | Skilltree graph, sidebar, request form, history, badges              | S-A01–S-A08, S-Q01                                    | `src/app/skilltree`         | done    | keyboard focus, tooltips, mobile horizontal scroll                            |
-| rewards      | Larger responsive tree and per-area reward board below the graph     | S-A02, S-A03, S-A07, R-B3, N-04, D-024                | `src/app/skilltree`         | done    | 150–284 px columns, badge + competence counts per Ast; board removed by D-028 |
-| graph-ux     | Orthogonal edge lanes, node states and mouse panning in the tree     | S-A02, S-A03, R-E1, R-T2, D-026                       | `src/app/skilltree`         | done    | lanes, ✓/▶/… badges, drag-to-pan, focusable card                              |
-| graph-layout | Taller rows and a three-level node language in the tree              | S-A02, S-A03, S-A04, R-E1, D-027                      | `src/app/skilltree`         | done    | 84 px rows, filled/dashed/quiet states                                        |
-| tree-focus   | Remove the milestone/reward board so the tree carries the page       | S-A01, S-A03, S-A07, R-B3, N-04, D-028                | `src/app/skilltree`         | done    | board deleted, area reward opens in the sidebar                               |
-| graph-visual | Professionalise the tree visuals: ring, tooltip, crown, legend, KPIs | S-A02, S-A03, S-A04, R-E1, R-F6, R-T2, D-029          | `src/app/skilltree`         | done    | SVG ring, fixed tooltip, curved crown, one-line legend, KPI strip             |
-| coach-ui     | Overview table, request cards, direct confirmation, milestones       | S-L01–S-L06                                           | `src/app/uebersicht`        | done    | sortable table, inline forms, “Im Baum zeigen”                                |
-| demo-bar     | Violet prototype control bar and requirement markers                 | N-11                                                  | `src/app/demo-steuerung`    | done    | `DEMO_MODE` constant (D-006)                                                  |
-| admin-data   | Admin route, template import and JSON restore UI                     | T-I1, T-I3, T-I4, T-I6, T-W6, TF6c                    | —                           | removed | Deleted by D-021; reset stays in the demo bar                                 |
-| e2e          | Playwright learner and coach flows plus axe                          | SPEC 10.4, T-A1                                       | `e2e/`                      | todo    | Playwright not installed                                                      |
-| lint         | `angular-eslint` clean run                                           | T-W5                                                  | —                           | todo    | not installed; gate is build, tests and Prettier                              |
+| Task ID      | Title                                                                | Requirements                                          | Feature folder                           | Status  | Notes                                                                         |
+| ------------ | -------------------------------------------------------------------- | ----------------------------------------------------- | ---------------------------------------- | ------- | ----------------------------------------------------------------------------- |
+| setup-agents | Split the agent bundle into OpenCode agents, commands and role docs  | —                                                     | `.opencode/`, `docs/agents`              | done    | `.opencode/`, `docs/agents/`, `docs/AGENT-SETUP.md`                           |
+| rules-core   | Stages, progress, traffic light, plan index, milestones, badges      | R-S1–R-S6, R-F1–R-F6, R-M1–R-M3, R-B1–R-B8, R-T1–R-T4 | `packages/regeln`                        | done    | 21 tests                                                                      |
+| contracts    | DTOs, commands, results, error codes, German labels                  | SPEC Kap. 6                                           | `packages/vertraege`                     | done    | `@skilltree/vertraege`                                                        |
+| fixtures     | Generate APP/PLA/MED template JSON from the spec appendices          | SPEC 7.4, T-V5                                        | `tools/`, `public/vorlagen`              | done    | counts 5/25/145, 6/33/177, 6/24/158                                           |
+| data-layer   | Ports, IndexedDB adapter, per-port adapters, session store, seed     | SPEC 0.7, N-12, Kap. 9                                | `src/app/daten`                          | done    | deterministic seed, 4 plans, 4 visible learner accounts                       |
+| app-services | Access rules, session, skilltree, confirmation, requests, milestones | SPEC 10.2 (TF4, TF5, TF8, TF13–TF15, TF20, TF21)      | `src/app/dienste`                        | done    | `Zugriff`, `SitzungDienst`, `SkilltreeDienst`, …                              |
+| mock-data    | Preloaded seed, four learner accounts, hidden trainer login          | N-10, N-11, D-021, D-022                              | `src/app/daten/lokal`                    | done    | APP/PLA/MED/PiBS with events, requests, history, badges                       |
+| learner-ui   | Skilltree graph, sidebar, request form, history, badges              | S-A01–S-A08, S-Q01                                    | `src/app/skilltree`                      | done    | keyboard focus, tooltips, mobile horizontal scroll                            |
+| rewards      | Larger responsive tree and per-area reward board below the graph     | S-A02, S-A03, S-A07, R-B3, N-04, D-024                | `src/app/skilltree`                      | done    | 150–284 px columns, badge + competence counts per Ast; board removed by D-028 |
+| graph-ux     | Orthogonal edge lanes, node states and mouse panning in the tree     | S-A02, S-A03, R-E1, R-T2, D-026                       | `src/app/skilltree`                      | done    | lanes, ✓/▶/… badges, drag-to-pan, focusable card                              |
+| graph-layout | Taller rows and a three-level node language in the tree              | S-A02, S-A03, S-A04, R-E1, D-027                      | `src/app/skilltree`                      | done    | 84 px rows, filled/dashed/quiet states                                        |
+| tree-focus   | Remove the milestone/reward board so the tree carries the page       | S-A01, S-A03, S-A07, R-B3, N-04, D-028                | `src/app/skilltree`                      | done    | board deleted, area reward opens in the sidebar                               |
+| graph-visual | Professionalise the tree visuals: ring, tooltip, crown, legend, KPIs | S-A02, S-A03, S-A04, R-E1, R-F6, R-T2, D-029          | `src/app/skilltree`                      | done    | SVG ring, fixed tooltip, curved crown, one-line legend, KPI strip             |
+| restyle-v2   | Warm palette, hexagon nodes, area colours and V2 typography          | S-A02, S-A03, S-A04, R-E1, SPEC 8.2/8.5, D-030        | `src/app/skilltree`, `src/styles`        | done    | columns kept, badges tab was untouched then, 123 tests                        |
+| badge-podium | Podium for the three newest badges and a collapsed rest panel        | S-A07, R-B7, SPEC 8.4, D-031                          | `src/app/skilltree`, `src/app/shared/ui` | done    | newest in the centre, inactive + open collapsed, 130 tests                    |
+| coach-ui     | Overview table, request cards, direct confirmation, milestones       | S-L01–S-L06                                           | `src/app/uebersicht`                     | done    | sortable table, inline forms, “Im Baum zeigen”                                |
+| demo-bar     | Violet prototype control bar and requirement markers                 | N-11                                                  | `src/app/demo-steuerung`                 | done    | `DEMO_MODE` constant (D-006)                                                  |
+| admin-data   | Admin route, template import and JSON restore UI                     | T-I1, T-I3, T-I4, T-I6, T-W6, TF6c                    | —                                        | removed | Deleted by D-021; reset stays in the demo bar                                 |
+| e2e          | Playwright learner and coach flows plus axe                          | SPEC 10.4, T-A1                                       | `e2e/`                                   | todo    | Playwright not installed                                                      |
+| lint         | `angular-eslint` clean run                                           | T-W5                                                  | —                                        | todo    | not installed; gate is build, tests and Prettier                              |
 
 Status values: `todo`, `in-progress`, `blocked`, `done`, `removed` (intentionally dropped, D-021).
 
 ## Verification
 
-- `npx ng build` — green, no budget warnings. Initial bundle ≈ 311 kB raw / 84 kB transfer.
-- `npx ng test --no-watch` — green, 121 tests in 24 files (rules, services/seed, app shell,
+- `npx ng build` — green, no budget warnings. Initial bundle ≈ 312 kB raw / 85 kB transfer.
+- `npx ng test --no-watch` — green, 130 tests in 25 files (rules, services/seed, app shell,
   per-component and per-page tests).
 - `npx prettier --check .` — green.
 - `npm run check:components` — green (four-file rule, no inline templates, D-018).
+- Headless Chrome at 1440×1200, 800×1000 and 390×900 — badges podium, collapsed/expanded panel
+  and the single-column podium at mobile; no new horizontal overflow from the badges tab.
 - `ng lint` — not available (no `angular-eslint`).
 
 ## Component structure (D-018, D-020)

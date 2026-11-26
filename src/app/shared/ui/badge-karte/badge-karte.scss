@@ -7,3 +7,33 @@
   display: block;
   margin-block-start: var(--abstand-1);
 }
+
+/* Podium variant (D-031): vertical card and a larger medal so it reads from a distance. */
+.badge-karte--podium {
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-block-size: 12rem;
+  padding: var(--abstand-3);
+  text-align: center;
+}
+
+.badge-karte--podium .badge-karte__medaille {
+  inline-size: 3.25rem;
+  block-size: 3.25rem;
+  font-size: 1.5rem;
+}
+
+.badge-karte--podium .badge-karte__inhalt {
+  align-items: center;
+}
+
+.badge-karte--podium .badge-karte__status {
+  align-self: center;
+}
+
+@media (max-width: 720px) {
+  .badge-karte--podium {
+    min-block-size: 0;
+  }
+}

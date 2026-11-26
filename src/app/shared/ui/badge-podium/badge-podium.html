@@ -1,0 +1,17 @@
+<ol
+  class="podium"
+  role="list"
+  [attr.aria-label]="
+    badges().length === 1
+      ? 'Das neueste erhaltene Badge'
+      : 'Die neuesten erhaltenen Badges, neuestes zuerst'
+  "
+>
+  @for (badge of badges(); track badge.definition.id; let platz = $index) {
+    <li class="podium__platz">
+      <span class="podium__rang"><span class="nur-screenreader">Platz </span>{{ platz + 1 }}</span>
+      <st-badge-karte [ansicht]="badge" darstellung="podium" />
+      <span class="podium__sockel" aria-hidden="true"></span>
+    </li>
+  }
+</ol>

@@ -9,10 +9,15 @@ export const SPALTEN_REFERENZ = 196;
 export const SPALTEN_MIN = 150;
 /** D-024: on wide screens the tree grows beyond the prototype reference up to this column width. */
 export const SPALTEN_MAX = 284;
-export const KREIS_RADIUS = 22;
 /**
- * Vertical distance between two competence centres. The spec names 66 px; D-027 raises it to 84 px
- * so rings and three-line titles no longer touch at the larger scale of D-024.
+ * D-030: the node is a hexagon inside a progress ring. Edges start outside the ring, so the anchor
+ * radius is the ring's outer edge (viewBox 60, ring r=27, stroke 2.5) instead of the old 22 px circle.
+ */
+export const KNOTEN_ANKER = 30;
+/**
+ * Vertical distance between two competence centres. The spec names 66 px; D-027 raised it to 84 px
+ * so rings and three-line titles no longer touch at the larger scale of D-024. The hexagon layout of
+ * D-030 fits inside the same row.
  */
 export const ZEILENABSTAND = 84;
 
@@ -177,12 +182,14 @@ export function pfadVerweis(kanten: VerweisKanten): string {
   const oben = hoehenAbstand < 0;
   const seite = oben ? -1 : 1;
   const lane = oben ? lanes.oben : lanes.unten;
+  // D-030: derive the gutter from the ring anchor, so the run never crosses the 60 px node.
+  const gasse = spalte - (radius + 4 * skala);
   const vonKante = von.y + seite * radius;
   const vonSeite = vonKante + seite * seitlich;
   const nachKante = nach.y + seite * radius;
   const nachSeite = nachKante + seite * seitlich;
-  const vonGasse = von.x + (rechts ? 1 : -1) * (spalte - 26 * skala);
-  const nachGasse = nach.x + (rechts ? -1 : 1) * (spalte - 26 * skala);
+  const vonGasse = von.x + (rechts ? 1 : -1) * gasse;
+  const nachGasse = nach.x + (rechts ? -1 : 1) * gasse;
   return rundeKanten(
     [
       { x: von.x, y: vonKante },

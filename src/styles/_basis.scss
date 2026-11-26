@@ -26,6 +26,18 @@ h4 {
   text-wrap: balance;
 }
 
+h1,
+h2 {
+  font-family: var(--schrift-display);
+  letter-spacing: 0.01em;
+}
+
+code,
+kbd,
+samp {
+  font-family: var(--schrift-mono);
+}
+
 p {
   margin: 0;
 }

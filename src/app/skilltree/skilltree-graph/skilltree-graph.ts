@@ -22,7 +22,7 @@ import { AnforderungId } from '../../shared/ui/anforderung-id/anforderung-id';
 import {
   baumSkala,
   ECKEN_RADIUS,
-  KREIS_RADIUS,
+  KNOTEN_ANKER,
   pfadAstIpa,
   pfadBbcAst,
   pfadFolge,
@@ -47,6 +47,10 @@ interface KompetenzKnoten {
   offeneAnfragen: number;
   punkt: Punkt;
   astCode: string;
+  /** D-030: area fill, border and text colour, taken from the `--bereich-*` token family. */
+  farbe: string;
+  randfarbe: string;
+  aufFarbe: string;
   tooltip: string;
 }
 
@@ -57,6 +61,9 @@ interface AstBasis {
   fortschritt: number;
   roteKompetenzen: number;
   punkt: Punkt;
+  farbe: string;
+  randfarbe: string;
+  aufFarbe: string;
   tooltip: string;
 }
 
@@ -76,8 +83,8 @@ interface Pfad {
   typ: KantenAnsicht['typ'];
   zustand: KantenAnsicht['zustand'];
   beteiligt: boolean;
-  sichtbar: boolean;
-  marker: 'erreicht' | 'offen';
+  /** D-030: reached edges take the area's border colour; milestones use the amber accent. */
+  farbe: string;
 }
 
 interface BaumLayout {
@@ -92,6 +99,7 @@ interface BaumLayout {
   kompetenzen: KompetenzKnoten[];
   meilensteine: MeilensteinKnoten[];
   punkte: Map<string, Punkt>;
+  kantenFarben: Map<string, string>;
 }
 
 /** Viewport coordinates of the floating node tooltip (D-029). */
@@ -100,6 +108,27 @@ interface Tipp {
   links: number;
   oben: number;
   unten: boolean;
+}
+
+/** Number of area colour tokens in `_tokens.scss` (D-030); covers the eight PiBS areas. */
+export const ANZAHL_BEREICHSFARBEN = 8;
+
+/**
+ * D-030: cycles the eight area tokens so every seeded plan stays distinguishable (APP 5, PLA/MED 6,
+ * PiBS 8). The tokens keep fill, border and the text colour that reaches AA contrast on that fill
+ * together in one place.
+ */
+export function bereichsFarben(index: number): {
+  farbe: string;
+  randfarbe: string;
+  aufFarbe: string;
+} {
+  const nummer = (index % ANZAHL_BEREICHSFARBEN) + 1;
+  return {
+    farbe: `var(--bereich-${nummer})`,
+    randfarbe: `var(--bereich-${nummer}-rand)`,
+    aufFarbe: `var(--bereich-${nummer}-auf)`,
+  };
 }
 
 /**
@@ -169,7 +198,7 @@ export class SkilltreeGraph {
     const spaltenbreite = this.spaltenbreite();
     const spalten = Math.max(1, ansicht.bereiche.length);
     const breite = spalten * spaltenbreite;
-    const radius = KREIS_RADIUS * skala;
+    const radius = KNOTEN_ANKER * skala;
     const zeilenabstand = ZEILENABSTAND * skala;
     const maxZeilen = Math.max(1, ...ansicht.bereiche.map((bereich) => bereich.kompetenzen.length));
     const ipaY = 104 * skala;
@@ -186,8 +215,11 @@ export class SkilltreeGraph {
       bbc: astBasisY + 52 * skala,
     };
 
+    // One palette lookup per area, reused by the area base and every competence in its column.
+    const astFarben = ansicht.bereiche.map((_, index) => bereichsFarben(index));
+
     const astBasen: AstBasis[] = ansicht.bereiche.map((bereich, index) => {
-      const punkt = { x: index * spaltenbreite + 32 * skala, y: astBasisY };
+      const punkt = { x: index * spaltenbreite + 36 * skala, y: astBasisY };
       return {
         id: `AST-${bereich.bereich.code}`,
         code: bereich.bereich.code,
@@ -195,6 +227,7 @@ export class SkilltreeGraph {
         fortschritt: bereich.fortschritt,
         roteKompetenzen: bereich.roteKompetenzen,
         punkt,
+        ...astFarben[index],
         tooltip: `Bereich ${bereich.bereich.code}: ${bereich.bereich.titel} · ${bereich.fortschritt} % · ${bereich.roteKompetenzen} rot · Ampel: ${AMPEL_TEXTE[bereich.ampel]}`,
       };
     });
@@ -203,7 +236,7 @@ export class SkilltreeGraph {
     for (const [index, bereich] of ansicht.bereiche.entries()) {
       for (const [zeile, kompetenz] of bereich.kompetenzen.entries()) {
         const punkt = {
-          x: index * spaltenbreite + 32 * skala,
+          x: index * spaltenbreite + 36 * skala,
           y: untersteZeile - zeile * zeilenabstand,
         };
         const zustand = knotenZustand(kompetenz);
@@ -220,7 +253,9 @@ export class SkilltreeGraph {
           offeneAnfragen: kompetenz.offeneAnfragen,
           punkt,
           astCode: bereich.bereich.code,
+          ...astFarben[index],
           tooltip: [
+            `Bereich ${bereich.bereich.code}`,
             `${kompetenz.kompetenz.code}: ${kompetenz.kompetenz.titel}`,
             `${kompetenz.fortschritt} %`,
             `Ampel: ${AMPEL_TEXTE[kompetenz.ampel]}`,
@@ -253,11 +288,14 @@ export class SkilltreeGraph {
     });
 
     const punkte = new Map<string, Punkt>();
+    const kantenFarben = new Map<string, string>();
     for (const ast of astBasen) {
       punkte.set(ast.id, ast.punkt);
+      kantenFarben.set(ast.id, ast.randfarbe);
     }
     for (const kompetenz of kompetenzen) {
       punkte.set(kompetenz.id, kompetenz.punkt);
+      kantenFarben.set(kompetenz.id, kompetenz.randfarbe);
     }
     for (const meilenstein of meilensteine) {
       punkte.set(meilenstein.code, meilenstein.punkt);
@@ -275,13 +313,15 @@ export class SkilltreeGraph {
       kompetenzen,
       meilensteine,
       punkte,
+      kantenFarben,
     };
   });
 
   protected readonly sichtbarePfade = computed<Pfad[]>(() => {
     const aktiv = this.aktiverKnoten() ?? this.aktiv();
     const layout = this.layout();
-    const { punkte } = layout;
+    const { punkte, kantenFarben } = layout;
+    const akzent = 'var(--farbe-akzent)';
     const pfade: Pfad[] = [];
     for (const [index, kante] of this.ansicht().kanten.entries()) {
       const von = punkte.get(kante.von);
@@ -294,14 +334,14 @@ export class SkilltreeGraph {
       if (!sichtbar) {
         continue;
       }
+      const meilenstein = kante.typ === 'MEILENSTEIN';
       pfade.push({
         id: `${kante.von}-${kante.nach}-${index}`,
         d: this.pfad(von, nach, kante, layout),
         typ: kante.typ,
         zustand: kante.zustand,
         beteiligt,
-        sichtbar,
-        marker: kante.zustand === 'ERREICHT' ? 'erreicht' : 'offen',
+        farbe: meilenstein ? akzent : (kantenFarben.get(kante.nach) ?? akzent),
       });
     }
     return pfade;
@@ -364,7 +404,7 @@ export class SkilltreeGraph {
       // D-026: the milestone fan runs on its own lane below the area row instead of through it.
       return pfadBbcAst(
         { x: von.x, y: von.y - 26 * skala },
-        { x: nach.x, y: nach.y + 6 * skala },
+        { x: nach.x, y: nach.y + 20 * skala },
         lanes.bbc,
         ecken,
       );

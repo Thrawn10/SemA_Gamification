@@ -3,6 +3,8 @@ import type { BadgeAnsicht } from '@skilltree/vertraege';
 import { DatePipe } from '@angular/common';
 import { FortschrittsAnzeige } from '../fortschritts-anzeige/fortschritts-anzeige';
 
+export type BadgeKarteDarstellung = 'standard' | 'podium';
+
 /** Badge card for awarded, inactive and open badges (S-A07, SPEC 8.4). */
 @Component({
   selector: 'st-badge-karte',
@@ -12,6 +14,8 @@ import { FortschrittsAnzeige } from '../fortschritts-anzeige/fortschritts-anzeig
 })
 export class BadgeKarte {
   readonly ansicht = input.required<BadgeAnsicht>();
+  /** `podium` stacks the card vertically and enlarges the medal for the top three (D-031). */
+  readonly darstellung = input<BadgeKarteDarstellung>('standard');
 
   /** Milestone and area badges keep the angular medal so the badge families are distinguishable. */
   protected readonly eckig = computed(() => {

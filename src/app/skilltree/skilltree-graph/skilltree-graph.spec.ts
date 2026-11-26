@@ -1,6 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import type { SkilltreeAnsicht } from '@skilltree/vertraege';
-import { SkilltreeGraph } from './skilltree-graph';
+import { KNOTEN_ANKER } from '../baum-geometrie';
+import { bereichsFarben, SkilltreeGraph } from './skilltree-graph';
 import {
   ausbildungVon,
   erstelleUmgebung,
@@ -88,6 +89,33 @@ describe('SkilltreeGraph', () => {
     );
   });
 
+  it('zeichnet jeden Knoten als Sechseck im Fortschrittsring mit Bereichsfarbe (D-030)', () => {
+    const inhalt = erstelle().nativeElement as HTMLElement;
+    const knoten = [...inhalt.querySelectorAll<HTMLElement>('.graph__knoten')];
+
+    expect(knoten.length).toBeGreaterThan(0);
+    for (const eintrag of knoten) {
+      expect(eintrag.querySelector('.graph__hex')?.getAttribute('points')).toContain('30,7');
+      expect(eintrag.querySelector('.graph__ring-wert')?.getAttribute('pathLength')).toBe('100');
+      expect(eintrag.style.getPropertyValue('--bereich').trim()).toMatch(
+        /^var\(--bereich-[1-8]\)$/,
+      );
+      expect(eintrag.style.getPropertyValue('--bereich-rand').trim()).toMatch(
+        /^var\(--bereich-[1-8]-rand\)$/,
+      );
+    }
+    expect(inhalt.querySelectorAll('.graph__bereich-hex').length).toBe(ansicht.bereiche.length);
+    expect(inhalt.querySelector('.graph__ast-symbol .graph__ast-code')).not.toBeNull();
+  });
+
+  it('vergibt acht unterscheidbare Bereichsfarben und beginnt danach wieder von vorn (D-030)', () => {
+    const farben = Array.from({ length: 8 }, (_, index) => bereichsFarben(index).farbe);
+
+    expect(new Set(farben).size).toBe(8);
+    expect(bereichsFarben(8).farbe).toBe(farben[0]);
+    expect(bereichsFarben(9).farbe).toBe(farben[1]);
+  });
+
   it('setzt Status- und Anfrage-Badge an den Ring, damit sie der Zeilenhöhe folgen (D-027)', () => {
     const inhalt = erstelle().nativeElement as HTMLElement;
     const ringe = [...inhalt.querySelectorAll('.graph__ring')];
@@ -157,7 +185,7 @@ describe('SkilltreeGraph', () => {
           continue;
         }
         for (const y of knotenY) {
-          expect(Math.abs(nach.y - y)).toBeGreaterThanOrEqual(22 * skala);
+          expect(Math.abs(nach.y - y)).toBeGreaterThanOrEqual(KNOTEN_ANKER * skala);
         }
       }
     }

@@ -32,32 +32,64 @@
     </div>
 
     @if (badges().erhalten.length > 0) {
-      <h3>Erhalten ({{ badges().erhalten.length }})</h3>
-      <div class="badge-raster">
-        @for (badge of badges().erhalten; track badge.definition.id) {
-          <st-badge-karte [ansicht]="badge" />
-        }
-      </div>
-    }
+      <h3 class="badges__titel">Erhalten ({{ erhalten() }})</h3>
+      <st-badge-podium [badges]="podium()" />
 
-    @if (badges().inaktiv.length > 0) {
-      <h3>Derzeit nicht erfüllt ({{ badges().inaktiv.length }})</h3>
-      <div class="badge-raster">
-        @for (badge of badges().inaktiv; track badge.definition.id) {
-          <st-badge-karte [ansicht]="badge" />
-        }
-      </div>
-    }
-
-    <h3>Noch offen ({{ badges().offen.length }})</h3>
-    @if (badges().offen.length === 0) {
-      <p class="untertitel">Alle Badges sind erreicht.</p>
+      @if (weitereErhalten().length > 0) {
+        <p class="badges__untertitel">Weitere erhaltene Badges ({{ weitereErhalten().length }})</p>
+        <div
+          class="badge-raster"
+          role="group"
+          [attr.aria-label]="'Weitere erhaltene Badges (' + weitereErhalten().length + ')'"
+        >
+          @for (badge of weitereErhalten(); track badge.definition.id) {
+            <st-badge-karte [ansicht]="badge" />
+          }
+        </div>
+      }
     } @else {
-      <div class="badge-raster">
-        @for (badge of badges().offen; track badge.definition.id) {
-          <st-badge-karte [ansicht]="badge" />
-        }
-      </div>
+      <p class="untertitel">
+        Noch kein Badge erhalten. Die ersten Badges erscheinen hier, sobald sie erreicht sind.
+      </p>
+    }
+
+    @if (nichtErreicht() === 0) {
+      @if (gesamt() > 0) {
+        <p class="badges__alle-erreicht">Alle Badges sind erreicht.</p>
+      }
+    } @else {
+      <details class="badges__nicht-erreicht">
+        <summary class="badges__panel-kopf">
+          <h3 class="badges__titel">Noch nicht erreicht ({{ nichtErreicht() }})</h3>
+        </summary>
+        <div class="badges__panel">
+          @if (badges().inaktiv.length > 0) {
+            <div class="badges__gruppe">
+              <h3 class="badges__titel">Derzeit nicht erfüllt ({{ badges().inaktiv.length }})</h3>
+              <p class="untertitel">
+                Diese Badges waren bereits erreicht und sind es derzeit nicht mehr.
+              </p>
+              <div class="badge-raster">
+                @for (badge of badges().inaktiv; track badge.definition.id) {
+                  <st-badge-karte [ansicht]="badge" />
+                }
+              </div>
+            </div>
+          }
+
+          @if (badges().offen.length > 0) {
+            <div class="badges__gruppe">
+              <h3 class="badges__titel">Noch offen ({{ badges().offen.length }})</h3>
+              <p class="untertitel">Sortiert nach dem erreichten Fortschritt.</p>
+              <div class="badge-raster">
+                @for (badge of badges().offen; track badge.definition.id) {
+                  <st-badge-karte [ansicht]="badge" />
+                }
+              </div>
+            </div>
+          }
+        </div>
+      </details>
     }
   }
 </section>

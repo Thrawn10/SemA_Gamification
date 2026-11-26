@@ -4,23 +4,41 @@
   gap: var(--abstand-3);
 }
 
+/* D-030: a quiet caption instead of the old highlighted callout box. */
 .graph__hinweis {
-  padding: var(--abstand-2) var(--abstand-3);
+  padding-inline-start: var(--abstand-3);
   border-inline-start: 3px solid var(--farbe-akzent);
-  border-radius: var(--radius-klein);
-  background: var(--farbe-akzent-leise);
-  color: var(--farbe-text);
+  color: var(--farbe-text-leise);
   font-size: 0.86rem;
   font-weight: 500;
 }
 
+/*
+ * D-030: the canvas borrows the paper look of the single-page prototype — a white sheet on the
+ * warm page, a faint amber glow and a dot grid. The grid is decorative, so it never carries
+ * information. The stronger border marks the card as its own pannable surface.
+ */
 .graph__karte {
   overflow-x: auto;
   overflow-y: hidden;
   overscroll-behavior-x: contain;
-  border: 1px solid var(--farbe-rand);
+  border: 1px solid var(--farbe-rand-stark);
   border-radius: var(--radius-gross);
-  background: var(--farbe-flaeche);
+  background-color: var(--farbe-flaeche);
+  background-image:
+    radial-gradient(
+      circle at 18% 38%,
+      color-mix(in srgb, var(--bereich-1) 9%, transparent) 0%,
+      transparent 55%
+    ),
+    radial-gradient(
+      circle,
+      color-mix(in srgb, var(--farbe-text) 11%, transparent) 1px,
+      transparent 1.4px
+    );
+  background-size:
+    auto,
+    28px 28px;
   box-shadow: var(--schatten-karte);
   scroll-behavior: smooth;
   cursor: grab;
@@ -28,7 +46,7 @@
 
 .graph__karte:focus-visible {
   outline: 2px solid var(--farbe-akzent);
-  outline-offset: 2px;
+  outline-offset: -2px;
 }
 
 .graph__karte--zieht {
@@ -57,40 +75,38 @@
   pointer-events: none;
 }
 
-.graph__kante {
+/* The casing separates two crossing edges without a second colour (prototype: 9 px casing). */
+.graph__kante-grund {
   fill: none;
-  stroke-width: 1.75;
+  stroke: var(--farbe-flaeche);
+  stroke-width: 7;
   stroke-linecap: round;
   stroke-linejoin: round;
 }
 
-.graph__kante--erreicht {
-  stroke: var(--ampel-gruen);
+.graph__kante {
+  fill: none;
+  stroke: var(--kantenfarbe, var(--farbe-rand-stark));
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 
-/* D-029: open edges recede instead of competing with the achieved path. */
+/* Open paths recede to a dashed line; reached paths stay solid in their area's border colour. */
 .graph__kante--offen {
   stroke: var(--farbe-kante-offen);
-  stroke-dasharray: 5 6;
-  opacity: 0.7;
+  stroke-width: 2;
+  stroke-dasharray: 6 5;
 }
 
 .graph__kante--verweis {
-  stroke-dasharray: 1.5 4.5;
-  stroke-width: 1.5;
+  stroke-dasharray: 1.5 4;
+  stroke-width: 1.75;
 }
 
 .graph__kante--beteiligt {
-  stroke-width: 2.75;
+  stroke-width: 3.5;
   opacity: 1;
-}
-
-.graph__pfeil--erreicht {
-  fill: var(--ampel-gruen);
-}
-
-.graph__pfeil--offen {
-  fill: var(--farbe-kante-offen);
 }
 
 .graph__knoten,
@@ -108,7 +124,7 @@
   cursor: pointer;
 }
 
-/* D-029: the focus ring sits on the glyph, not on the invisible 245 px hit box. */
+/* The focus ring sits on the glyph, not on the invisible 240 px hit box. */
 :is(.graph__knoten, .graph__ast):focus-visible {
   outline: none;
 }
@@ -119,11 +135,13 @@
   border-radius: var(--radius-mittel);
 }
 
-:is(.graph__knoten, .graph__ast):is(:hover, :focus-visible) :is(.graph__ring, .graph__ast-code) {
+:is(.graph__knoten, .graph__ast):is(:hover, :focus-visible) .graph__ring,
+.graph__ast:is(:hover, :focus-visible) .graph__ast-symbol {
   box-shadow: 0 0 0 4px var(--farbe-akzent-leise);
 }
 
-:is(.graph__knoten, .graph__ast):focus-visible :is(.graph__ring, .graph__ast-code) {
+.graph__knoten:focus-visible .graph__ring,
+.graph__ast:focus-visible .graph__ast-symbol {
   outline: 2px solid var(--farbe-fokus);
   outline-offset: 3px;
 }
@@ -133,19 +151,19 @@
   block-size: var(--zeile, calc(84px * var(--skala)));
 }
 
-/* D-029: the ring is an SVG arc on an explicit track. Round caps and a real track replace the
- * conic gradient, whose hard edge left a dangling sliver at low percentages and could not be
- * padded. `pathLength="100"` keeps the dash maths in percent. */
+/*
+ * D-030: hexagon inside a progress ring. Both live in a 60×60 viewBox so the code stays centred and
+ * the ring is the only progress indicator; fills and dashes express the node state.
+ */
 .graph__ring {
   --ringfarbe: var(--ampel-rot);
   position: relative;
   display: grid;
   place-items: center;
   flex: none;
-  inline-size: calc(44px * var(--skala));
-  block-size: calc(44px * var(--skala));
+  inline-size: calc(60px * var(--skala));
+  block-size: calc(60px * var(--skala));
   border-radius: var(--radius-rund);
-  background: var(--farbe-flaeche);
 }
 
 .graph__ring-bild {
@@ -159,13 +177,13 @@
 .graph__ring-spur {
   fill: none;
   stroke: var(--farbe-ring-spur);
-  stroke-width: 4;
+  stroke-width: 2.5;
 }
 
 .graph__ring-wert {
   fill: none;
   stroke: var(--ringfarbe);
-  stroke-width: 4;
+  stroke-width: 2.5;
   stroke-linecap: round;
   transform: rotate(-90deg);
   transform-origin: 50% 50%;
@@ -184,9 +202,19 @@
   --ringfarbe: var(--ampel-gruen);
 }
 
+.graph__hex {
+  fill: var(--farbe-flaeche);
+  stroke: var(--bereich-rand, var(--farbe-rand-stark));
+  stroke-width: 2;
+  transition:
+    fill 180ms ease,
+    stroke 180ms ease;
+}
+
 .graph__code {
-  position: relative;
-  font-size: calc(0.78rem * var(--skala));
+  fill: var(--farbe-text);
+  font-family: var(--schrift-mono);
+  font-size: 11px;
   font-weight: 700;
 }
 
@@ -197,8 +225,9 @@
   min-inline-size: 0;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 3;
+  color: var(--farbe-text-leise);
   font-size: calc(0.76rem * var(--skala));
-  line-height: 1.2;
+  line-height: 1.25;
   hyphens: auto;
 }
 
@@ -217,58 +246,66 @@
 
 /*
  * The request count sits top-left: top-right would put the digit directly in front of the title and
- * read as its list number. The surface-coloured halo keeps the badge separated from the ring and
- * legible on the filled "abgeschlossen" disc.
+ * read as its list number. The surface-coloured halo keeps the badge separated from the glyph.
  */
 .graph__anfragen {
-  inset-block-start: calc(-7px * var(--skala));
-  inset-inline-start: calc(-7px * var(--skala));
+  inset-block-start: calc(-4px * var(--skala));
+  inset-inline-start: calc(-4px * var(--skala));
   background: var(--farbe-akzent);
   color: var(--farbe-akzent-text);
   font-variant-numeric: tabular-nums;
   box-shadow: 0 0 0 2px var(--farbe-flaeche);
 }
 
-/*
- * D-027: the three node states must be readable at a glance, without hovering and without losing
- * the traffic-light ring. Completed fills the whole disc green, "Als Nächstes" keeps the dashed
- * frame required by S-A04 but draws it thick and accent-coloured, and a "später" node goes quiet
- * with a grey disc and a muted code. The corner badge and the code colour repeat the state, so the
- * difference does not rely on colour alone.
- */
-.graph__knoten--abgeschlossen .graph__ring {
-  background: var(--ampel-gruen);
+.graph__anfragen--legende {
+  position: static;
+  inline-size: 1.1rem;
+  block-size: 1.1rem;
+  font-size: 0.6rem;
+  box-shadow: none;
+}
+
+/* D-027/D-030: state is readable at a glance through fill, dash and the corner glyph. */
+.graph__knoten--abgeschlossen .graph__hex {
+  fill: var(--bereich, var(--farbe-akzent));
+  stroke: var(--bereich-rand, var(--farbe-akzent));
 }
 
 .graph__knoten--abgeschlossen .graph__code {
-  color: var(--farbe-akzent-text);
+  fill: var(--bereich-auf, var(--farbe-akzent-text));
 }
 
 .graph__knoten--abgeschlossen .graph__zustand {
-  box-shadow: 0 0 0 calc(2px * var(--skala)) var(--farbe-flaeche);
+  box-shadow: 0 0 0 calc(2px * var(--skala)) var(--farbe-hintergrund);
+}
+
+.graph__knoten--naechster .graph__hex {
+  fill: var(--farbe-flaeche);
+  stroke: var(--bereich-rand, var(--farbe-akzent));
+  stroke-width: 2.25;
+  stroke-dasharray: 4 3;
 }
 
 .graph__knoten--naechster .graph__ring {
-  outline: calc(2px * var(--skala)) dashed var(--farbe-akzent);
-  outline-offset: calc(4px * var(--skala));
+  filter: drop-shadow(
+    0 0 5px color-mix(in srgb, var(--bereich, var(--farbe-akzent)) 50%, transparent)
+  );
 }
 
-.graph__knoten--naechster .graph__code {
-  color: var(--farbe-akzent);
-}
-
-.graph__knoten--spaeter .graph__ring {
-  background: var(--farbe-flaeche-leise);
+/* D-030: a solid muted hexagon (prototype locked state) is easier to scan than a faint outline. */
+.graph__knoten--spaeter .graph__hex {
+  fill: var(--knoten-spaeter-flaeche);
+  stroke: var(--knoten-spaeter-rand);
 }
 
 .graph__knoten--spaeter .graph__code {
-  color: var(--farbe-text-leise);
+  fill: var(--knoten-spaeter-auf);
 }
 
 /* D-026: a corner badge states the node status without relying on colour alone. */
 .graph__zustand {
-  inset-block-end: calc(-6px * var(--skala));
-  inset-inline-end: calc(-6px * var(--skala));
+  inset-block-end: calc(-2px * var(--skala));
+  inset-inline-end: calc(-2px * var(--skala));
   border: 1px solid transparent;
 }
 
@@ -291,7 +328,7 @@
 
 /* The externally selected node gets its own halo so the dashed "nächster" frame stays intact. */
 .graph__knoten.graph__knoten--beteiligt .graph__ring,
-.graph__ast.graph__ast--beteiligt .graph__ast-code {
+.graph__ast.graph__ast--beteiligt .graph__ast-symbol {
   box-shadow:
     0 0 0 2px var(--farbe-akzent),
     0 0 0 6px var(--farbe-akzent-leise);
@@ -299,22 +336,34 @@
 
 .graph__ast {
   inline-size: calc(var(--spalte) - 8px * var(--skala));
-  block-size: calc(48px * var(--skala));
+  block-size: calc(40px * var(--skala));
+}
+
+/*
+ * The unclipped wrapper carries the focus ring and the hover/selection halo: `clip-path` on the
+ * hexagon would clip both away (WCAG 2.4.7, D-030 review finding).
+ */
+.graph__ast-symbol {
+  display: grid;
+  place-items: center;
+  flex: none;
+  inline-size: calc(40px * var(--skala));
+  block-size: calc(40px * var(--skala));
+  border-radius: var(--radius-rund);
 }
 
 .graph__ast-code {
   display: grid;
   place-items: center;
-  flex: none;
-  inline-size: calc(30px * var(--skala));
-  block-size: calc(30px * var(--skala));
-  border: 1px solid var(--farbe-rand-stark);
-  border-radius: var(--radius-rund);
-  background: var(--farbe-flaeche-leise);
-  color: var(--farbe-text);
-  font-size: calc(0.9rem * var(--skala));
+  inline-size: calc(36px * var(--skala));
+  block-size: calc(40px * var(--skala));
+  clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);
+  background: var(--bereich, var(--farbe-flaeche-leise));
+  color: var(--bereich-auf, var(--farbe-text));
+  font-family: var(--schrift-display);
+  font-size: calc(0.92rem * var(--skala));
   font-weight: 700;
-  letter-spacing: 0.01em;
+  line-height: 1;
 }
 
 .graph__ast-titel {
@@ -324,9 +373,10 @@
   min-inline-size: 0;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
-  font-size: calc(0.76rem * var(--skala));
+  color: var(--farbe-text);
+  font-size: calc(0.78rem * var(--skala));
   font-weight: 600;
-  line-height: 1.15;
+  line-height: 1.2;
   hyphens: auto;
 }
 
@@ -338,12 +388,13 @@
   display: grid;
   place-items: center;
   flex: none;
-  inline-size: calc(56px * var(--skala));
-  block-size: calc(48px * var(--skala));
-  clip-path: polygon(25% 0%, 75% 0%, 100% 50%, 75% 100%, 25% 100%, 0% 50%);
-  background: var(--farbe-flaeche-leise);
-  color: var(--farbe-text);
-  font-size: calc(0.78rem * var(--skala));
+  inline-size: calc(60px * var(--skala));
+  block-size: calc(52px * var(--skala));
+  clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);
+  background: var(--farbe-akzent-leise);
+  color: var(--farbe-akzent);
+  font-family: var(--schrift-display);
+  font-size: calc(0.8rem * var(--skala));
   font-weight: 700;
   letter-spacing: 0.04em;
 }
@@ -362,7 +413,8 @@
 }
 
 .graph__meilenstein-name {
-  font-size: calc(0.85rem * var(--skala));
+  font-family: var(--schrift-display);
+  font-size: calc(0.88rem * var(--skala));
   font-weight: 700;
 }
 
@@ -400,7 +452,7 @@
 
 .graph__wischhinweis {
   color: var(--farbe-text-leise);
-  font-size: 0.85rem;
+  font-size: 0.82rem;
 }
 
 .graph__fuss {
@@ -417,8 +469,22 @@
   color: var(--farbe-text-leise);
 }
 
+.graph__bereich {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--abstand-1);
+}
+
 .graph__bereich strong {
-  color: var(--farbe-akzent);
+  color: var(--farbe-text);
+}
+
+.graph__bereich-hex {
+  flex: none;
+  inline-size: 0.8rem;
+  block-size: 0.9rem;
+  clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);
+  background: var(--bereich, var(--farbe-akzent));
 }
 
 .graph__legende {
@@ -441,10 +507,10 @@
   gap: var(--abstand-1);
 }
 
-/* Same visual language as the node ring: grey track, coloured arc, no pie fill (D-029). */
+/* Same visual language as the node ring: grey track, coloured arc, no pie fill. */
 .legende-ring {
-  inline-size: 0.8rem;
-  block-size: 0.8rem;
+  inline-size: 0.85rem;
+  block-size: 0.85rem;
   border: 3px solid var(--farbe-ring-spur);
   border-block-start-color: var(--ampel-gruen);
   border-inline-end-color: var(--ampel-gruen);
@@ -484,7 +550,7 @@
 
 .legende-kante {
   inline-size: 1.4rem;
-  border-block-start: 2px solid var(--ampel-gruen);
+  border-block-start: 2.5px solid var(--farbe-rand-stark);
   border-radius: var(--radius-rund);
 }
 

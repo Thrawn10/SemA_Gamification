@@ -477,3 +477,70 @@ reading that the human still has to confirm; it is also mirrored in
   which is accepted. The compiled graph sheet is the largest component style in the app and drove
   the budget raise; splitting it is in `docs/backlog.md`, and the budget stays a cap, not a target.
 - Status: BESTÄTIGT
+
+## D-030 Warm "paper" palette and hexagon nodes from the V2 single-page prototype
+
+- Bezug: SPEC 8.2, 8.5, S-A02, S-A03, S-A04, R-E1, human request 2026-11-26; supersedes the visual
+  details of D-024, D-027 and D-029, retains their behaviour (column layout, derived node states,
+  lanes, tooltip, crown)
+- Entscheid: the app adopts the palette and typography of the human's `PrototypeGamificationV2`
+  single-page prototype. (1) _Tokens_: warm paper surfaces (`--farbe-hintergrund: #faf7f2`, white
+  panels, ink `#2f3e46`), a dark amber accent (`#a35c00`) and warm dark-mode equivalents replace the
+  cool grey/green palette in `_tokens.scss`; the violet control bar keeps its reserved `--ctl-*`
+  tokens (D-006). (2) _Area palette_: eight `--bereich-1…8` token triples (fill, border, text-on-fill)
+  cycle across the areas, so all seeded plans stay distinguishable without repetition (APP 5,
+  PLA/MED 6, PiBS 8) and without hard-coding plan codes; the text-on-fill pairs are chosen to reach
+  AA on every fill. (3) _Typography_: Inter
+  for body text, Chakra Petch for headings and milestones, JetBrains Mono for codes, loaded from
+  Google Fonts in `src/index.html` with system fallbacks in `--schrift`, `--schrift-display` and
+  `--schrift-mono`. (4) _Tree_: each competence is a hexagon (`viewBox 0 0 60 60`, `r≈23`) inside
+  the existing progress ring (`r=27`), with the code inside the hexagon and a three-line title to
+  the right; the area base is a small hexagon in its area colour, milestones are amber hexagons
+  (filled when reached, pale when not), the card is a dotted white paper canvas, and edges use the
+  quiet prototype language: a background-coloured casing, the area's **border** token when reached
+  (so the edge reaches ≥ 3:1 on the paper surface), dashed grey when open, amber for milestone and
+  IPA/LAP/Bbc fan edges, no arrowheads. The `ABGESCHLOSSEN` / `NAECHSTER` / `SPAETER` states keep the
+  corner glyphs (✓ / ▶ / …) and gain a filled area-coloured hexagon, a dashed area-coloured hexagon
+  and a solid muted hexagon respectively; the traffic-light arc stays unchanged.
+- Grund: the human rejected the cool grey/green palette and the busy circular rings with long
+  titles, arrowheads and heavy green edges, and asked for the tree to stay vertical (columns growing
+  upwards) while looking like the streamlined single-page prototype: warm paper, hexagons, area
+  colours, thin quiet edges and short labels.
+- Hinweis: presentation only. No stage, progress, traffic-light, recommendation, badge or
+  authorisation rule changes; every node stays clickable and requestable (R-E1). Graph geometry is
+  unchanged (same columns, `ZEILENABSTAND = 84`, the same lanes and routing); only the edge anchor
+  radius moves from 22 to 30 px (`KNOTEN_ANKER`) because edges now start outside the 60 px hexagon
+  ring, the columns shift 4 px right so the left focus ring is not clipped, and the long-Jump
+  `VERWEIS` gutter is derived from the anchor so it no longer runs through a neighbouring ring.
+  Deliberate deviations: no arrowheads (SPEC 8.2 only asks for a small arrowhead on in-area edges),
+  three-line titles instead of the prototype's two-word labels (the official titles are long and
+  remain readable), and area colours carry identity while the traffic-light colour remains the
+  progress indicator (S-A02). Accessibility fixes from the review: the area-base focus/selection
+  ring sits on an unclipped wrapper (the clipped hexagon swallowed `outline`/`box-shadow`), reached
+  edges use the darker `-rand` token (the fill tokens were only 1.9–2.1:1 on paper), the ring track
+  is raised to ≥ 3:1, the node `aria-label` names its area, the pannable card references its
+  keyboard hint, and the legend names the hexagon fills and the request badge. Google Fonts is the
+  only new runtime request; if it fails, the system stacks keep the layout intact. Q-025 records
+  the human confirmation.
+- Status: BESTÄTIGT
+
+## D-031 Badge tab: podium for the three newest awards and a collapsed panel for the rest
+
+- Bezug: SPEC 8.4, S-A07, R-B7, human request 2026-11-26; supersedes the «Raster aus Karten»
+  wording of SPEC 8.4 for the top three
+- Entscheid: the Badges tab shows the three most recently awarded badges on a podium (newest in the
+  centre), the remaining awarded badges as a grid below, and every badge that is not currently
+  reached (inactive first, then open) in a native `<details>` panel that is collapsed by default.
+  The podium is an ordered list: DOM order stays newest first so screen readers hear rank 1 before
+  rank 2 and 3; CSS only moves the first card to the centre. Place numbers are visible and carry a
+  screen-reader-only «Platz» prefix, while the stepped plinths are decorative. Below 720 px the
+  podium becomes a ranked single-column list. The existing hide switch and progress summary stay
+  unchanged.
+- Grund: the human asked to present achieved badges more prominently and make badges that are not
+  achieved yet less prominent. A podium highlights recent achievements without comparing learners,
+  and collapsing the open badges reduces badge pressure (FF2).
+- Hinweis: presentation only. Badge computation and the S-A07 order (awarded, inactive, open) are
+  unchanged. The component sorts earned badges by `vergebenAm` explicitly, so «top three» means the
+  three newest awards and does not depend on input order. The human chose recency over an invented
+  badge value or rank order. The open badges stay sorted by progress as required.
+- Status: BESTÄTIGT

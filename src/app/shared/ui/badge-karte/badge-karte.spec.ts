@@ -42,6 +42,7 @@ describe('BadgeKarte', () => {
     expect(inhalt.textContent).toContain('Erhalten am 04.03.2026');
     expect(inhalt.textContent).toContain('aus Startstand');
     expect(inhalt.querySelector('st-fortschritt')).toBeNull();
+    expect(inhalt.querySelector('.badge-karte--podium')).toBeNull();
   });
 
   it('markiert offene und inaktive Badges und nutzt eckige Medaillen für Meilensteine', () => {
@@ -80,5 +81,30 @@ describe('BadgeKarte', () => {
     expect(inaktiv.textContent).toContain('Derzeit nicht erfüllt seit');
     expect(inaktiv.textContent).toContain('01.03.2026');
     expect(inaktiv.querySelector('st-fortschritt')).toBeTruthy();
+  });
+
+  it('rendert die Podium-Variante für die drei neuesten Badges (D-031)', () => {
+    const fixture = TestBed.createComponent(BadgeKarte);
+    fixture.componentRef.setInput('ansicht', {
+      definition: DEFINITION,
+      vergabe: {
+        id: 'vergabe-1',
+        ausbildungId: 'az-1',
+        badgeId: 'badge-1',
+        vergebenAm: '2026-03-04T09:00:00.000Z',
+        aktiv: true,
+        ausStartstand: false,
+      },
+      status: 'ERHALTEN',
+      fortschrittText: '5 von 5',
+      aktuell: 5,
+      gesamt: 5,
+    });
+    fixture.componentRef.setInput('darstellung', 'podium');
+    fixture.detectChanges();
+
+    const inhalt = fixture.nativeElement as HTMLElement;
+    expect(inhalt.querySelector('.badge-karte--podium')).toBeTruthy();
+    expect(inhalt.querySelector('.badge-karte__medaille')).toBeTruthy();
   });
 });

@@ -1,7 +1,9 @@
 <article
   class="badge-karte"
+  [attr.aria-labelledby]="'badge-titel-' + ansicht().definition.id"
   [class.badge-karte--offen]="ansicht().status === 'OFFEN'"
   [class.badge-karte--inaktiv]="ansicht().status === 'INAKTIV'"
+  [class.badge-karte--podium]="darstellung() === 'podium'"
 >
   <span
     class="badge-karte__medaille"
@@ -10,7 +12,9 @@
     >★</span
   >
   <div class="badge-karte__inhalt">
-    <h4>{{ ansicht().definition.titel }}</h4>
+    <h4 [attr.id]="'badge-titel-' + ansicht().definition.id">
+      {{ ansicht().definition.titel }}
+    </h4>
     <p>{{ ansicht().definition.kriterium }}</p>
     @switch (ansicht().status) {
       @case ('ERHALTEN') {
