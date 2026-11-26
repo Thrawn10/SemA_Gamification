@@ -34,6 +34,11 @@ Choose a test account on the login page (no password, pseudonymised demo data):
 | `nora` | Nora Frei  | Applikationsentwicklerin |
 | `luca` | Luca Meier | Plattformentwickler      |
 | `sara` | Sara Huber | Mediamatikerin           |
+| `mia`  | Mia Keller | PiBS-Studentin           |
+
+The four accounts share the same training year and progress (D-032); only the plan data differs.
+The evaluation script for the tester tasks T1–T7, including the exact objectives and expected
+answers, is in [`docs/evaluation/TESTER-SKRIPT.md`](docs/evaluation/TESTER-SKRIPT.md).
 
 The practice-trainer accounts (`daniel`, `petra`) are not part of the participant flow. They stay
 reachable behind the collapsed “Prototyp-Zugang Praxisbildner/in” panel on the login page and in the

@@ -79,6 +79,23 @@
   }
 
   @if (reiter() === 'skilltree' || ansicht.rolle !== 'LERNENDE') {
+    <!-- D-034: one visible row with every area, so the strongest area can be compared at a glance. -->
+    <section class="bereiche" aria-labelledby="bereiche-titel">
+      <h2 class="bereiche__titel" id="bereiche-titel">Bereiche</h2>
+      <ul class="bereiche__liste">
+        @for (bereich of ansicht.bereiche; track bereich.bereich.code) {
+          <li class="bereiche__eintrag">
+            <span class="nur-screenreader"
+              >Bereich {{ bereich.bereich.code }}: {{ bereich.bereich.titel }}.</span
+            >
+            <strong class="bereiche__code">{{ bereich.bereich.code }}</strong>
+            <st-ampel [ampel]="bereich.ampel" [kompakt]="true" />
+            <span class="bereiche__wert">{{ bereich.fortschritt }} %</span>
+            <span class="bereiche__rot">{{ bereich.roteKompetenzen }} rot</span>
+          </li>
+        }
+      </ul>
+    </section>
     <st-skilltree-graph
       [ansicht]="ansicht"
       [aktiv]="aktiveKnotenId()"

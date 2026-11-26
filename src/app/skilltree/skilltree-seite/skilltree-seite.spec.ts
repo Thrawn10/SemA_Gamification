@@ -38,6 +38,27 @@ describe('SkilltreeSeite', () => {
     expect(element(fixture).querySelector('.seitenleiste__ziele')).toBeTruthy();
   });
 
+  it('zeigt alle Bereiche mit Prozent und Ampel im Überblick (S-A02, D-034)', async () => {
+    await umgebung.sitzung.anmelden('nora');
+    const fixture = TestBed.createComponent(SkilltreeSeite);
+    fixture.componentRef.setInput('id', ausbildungVon(umgebung, 'nora').id);
+    fixture.detectChanges();
+
+    await warteBis(fixture, () => {
+      expect(element(fixture).querySelectorAll('.bereiche__eintrag').length).toBe(5);
+    });
+
+    const eintraege = [...element(fixture).querySelectorAll('.bereiche__eintrag')];
+    expect(
+      eintraege.map((eintrag) => eintrag.querySelector('.bereiche__code')?.textContent),
+    ).toEqual(['A', 'B', 'C', 'G', 'H']);
+    for (const eintrag of eintraege) {
+      expect(eintrag.querySelector('.bereiche__wert')?.textContent).toMatch(/\d+ %/);
+      expect(eintrag.querySelector('st-ampel')).toBeTruthy();
+      expect(eintrag.textContent).toContain('rot');
+    }
+  });
+
   it('Reiter «Badges» zeigt erhaltene und offene Badges', async () => {
     await umgebung.sitzung.anmelden('nora');
     const fixture = TestBed.createComponent(SkilltreeSeite);

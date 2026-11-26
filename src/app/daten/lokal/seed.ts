@@ -36,9 +36,10 @@ const TAG = 86_400_000;
  * `DatenbestandSpeicherAdapter` compares it with the value stored in the `meta` store and reseeds
  * when they differ (D-023). Version 1 introduced the PiBS learner and the binary stage model;
  * version 2 introduces the reduced badge set (D-025); version 3 aligns every learner account to the
- * same training year and the same progress share (D-032).
+ * same training year and the same progress share (D-032); version 4 introduces the realistic stage
+ * mix and stage-appropriate comments (D-033).
  */
-export const SEED_VERSION = 3;
+export const SEED_VERSION = 4;
 
 /**
  * D-032: every learner account uses the same training start, target progress and demo pattern so
@@ -98,14 +99,36 @@ function zufaelligerZeitpunkt(random: () => number, von: Date, bis: Date): Date 
   return zeitpunkt;
 }
 
-const KOMMENTARE = [
-  'Selbständig im Projekt «Ferienplaner» umgesetzt.',
-  'Mit zwei Fachpersonen besprochen und dokumentiert.',
-  'Im Testlabor erfolgreich angewendet.',
-  'Sorgfältig und nachvollziehbar ausgeführt.',
-  'Nach der ersten Rückmeldung überarbeitet.',
-  'Im Team erklärt und gemeinsam geprüft.',
-];
+/**
+ * D-033: comments fit the confirmed level, so a «geübt» confirmation never says «selbständig».
+ * The evaluation task T6 asks for the feedback of a confirmation; contradictory copy would make
+ * the answer ambiguous.
+ */
+const KOMMENTARE: Readonly<Record<BestaetigungsStufe, readonly string[]>> = {
+  1: [
+    'Im Team erklärt und gemeinsam geprüft.',
+    'Mit zwei Fachpersonen besprochen und dokumentiert.',
+  ],
+  2: [
+    'Nach Anleitung geübt und die Ergebnisse festgehalten.',
+    'Im Testlabor erfolgreich angewendet.',
+    'Sorgfältig und nachvollziehbar ausgeführt.',
+  ],
+  3: [
+    'Selbständig im Projekt «Ferienplaner» umgesetzt.',
+    'Nach der ersten Rückmeldung überarbeitet.',
+    'Mit zwei Fachpersonen besprochen und dokumentiert.',
+  ],
+};
+
+/** Optional comment for a confirmation; 30 % of the seeded events carry one (SPEC 9). */
+function kommentarFuer(stufe: BestaetigungsStufe, random: () => number): string | undefined {
+  if (random() >= 0.3) {
+    return undefined;
+  }
+  const auswahl = KOMMENTARE[stufe];
+  return auswahl[Math.floor(random() * auswahl.length)];
+}
 
 interface Lernpfad {
   login: string;
@@ -543,8 +566,7 @@ export function erstelleSeedDaten(importe: readonly VorlageImport[], jetzt: Date
       if (pfad.stufenmodell === 'BINAER') {
         // D-022: one confirmation per objective, no partial levels.
         const zeitpunkt = zeitpunktFuer(new Date(pfad.von.getTime() + 25 * TAG));
-        const kommentar =
-          random() < 0.3 ? KOMMENTARE[Math.floor(random() * KOMMENTARE.length)] : undefined;
+        const kommentar = kommentarFuer(ABSCHLUSS_STUFE, random);
         ereignisse.push({
           id: id('seed', pfad.login, String(laufendeNummer++)),
           ausbildungId: pfad.ausbildung.id,
@@ -579,8 +601,7 @@ export function erstelleSeedDaten(importe: readonly VorlageImport[], jetzt: Date
       for (const kandidat of kandidaten) {
         const zeitpunkt = zeitpunktFuer(von);
         von = new Date(zeitpunkt.getTime() + 60_000);
-        const kommentar =
-          random() < 0.3 ? KOMMENTARE[Math.floor(random() * KOMMENTARE.length)] : undefined;
+        const kommentar = kommentarFuer(kandidat.stufe, random);
         ereignisse.push({
           id: id('seed', pfad.login, String(laufendeNummer++)),
           ausbildungId: pfad.ausbildung.id,
@@ -648,7 +669,10 @@ export function erstelleSeedDaten(importe: readonly VorlageImport[], jetzt: Date
         aktion: 'BESTAETIGT',
         akteurId: akteur(bestaetigtAm),
         zeitpunkt: iso(bestaetigtAm),
-        kommentar: 'Im Projekt selbständig umgesetzt.',
+        kommentar:
+          stufe === 2
+            ? 'Nach Anleitung geübt und im Projekt dokumentiert.'
+            : 'Im Projekt selbständig umgesetzt.',
       });
       stufenereignisse.push({
         id: `${bestaetigungId}-r`,
@@ -805,39 +829,94 @@ export function erstelleSeedDaten(importe: readonly VorlageImport[], jetzt: Date
 }
 
 /**
- * Distributes levels by rank until the point sum is within ±3 points of the
- * target (SPEC 9). Higher ranks are earlier in the tree, which makes the tree
- * grow from bottom to top.
+ * Distributes levels by rank so the point sum stays within ±3 of the target (SPEC 9) and the plan
+ * shows a realistic mix. D-033: the previous greedy assignment produced almost only top level and
+ * no level; the evaluation task T3 needs explained and practised objectives as well.
+ *
+ * 39 % of the objectives reach the top level, 10 % are practised, 6 % explained and 45 % stay
+ * open. The counts are then adjusted until the point sum is close to the target; higher ranks are
+ * earlier in the tree, which keeps the tree growing from bottom to top.
  */
 export function verteileStufen(
   ziele: readonly { id: string; score: number }[],
   zielPunkte: number,
 ): Map<string, Stufe> {
   const sortiert = [...ziele].sort((a, b) => b.score - a.score);
+  const anzahl = sortiert.length;
   const stufen = new Map<string, Stufe>();
-  let summe = 0;
-
-  for (const ziel of sortiert) {
-    const rest = zielPunkte - summe;
-    const stufe: Stufe = rest >= 6 ? 3 : rest >= 3 ? 2 : rest >= 1 ? 1 : 0;
-    stufen.set(ziel.id, stufe);
-    summe += punktwert(stufe);
+  if (anzahl === 0) {
+    return stufen;
   }
 
-  let differenz = zielPunkte - summe;
-  while (differenz > 3) {
-    const kandidat = [...sortiert].reverse().find((ziel) => {
-      const stufe = stufen.get(ziel.id) ?? 0;
-      return stufe === 2 || stufe === 1 || stufe === 0;
-    });
-    if (!kandidat) {
+  let hoechste = Math.round(anzahl * 0.39);
+  let mittlere = Math.round(anzahl * 0.1);
+  let tiefste = Math.round(anzahl * 0.06);
+
+  // A plan with at least three objectives must be able to show all three levels (T3).
+  if (anzahl >= 3) {
+    hoechste = Math.max(1, hoechste);
+    mittlere = Math.max(1, mittlere);
+    tiefste = Math.max(1, tiefste);
+  }
+  while (hoechste + mittlere + tiefste > anzahl) {
+    if (hoechste > 1) {
+      hoechste--;
+    } else if (mittlere > 1) {
+      mittlere--;
+    } else if (tiefste > 1) {
+      tiefste--;
+    } else {
       break;
     }
-    const stufe = stufen.get(kandidat.id) ?? 0;
-    const neu: Stufe = stufe === 2 ? 3 : stufe === 1 ? 2 : 1;
-    stufen.set(kandidat.id, neu);
-    differenz -= punktwert(neu) - punktwert(stufe);
   }
+
+  const punkte = (): number =>
+    hoechste * punktwert(3) + mittlere * punktwert(2) + tiefste * punktwert(1);
+  let differenz = punkte() - zielPunkte;
+  while (differenz > 3) {
+    if (hoechste > 0) {
+      hoechste--;
+      mittlere++;
+      differenz -= punktwert(3) - punktwert(2);
+    } else if (mittlere > 0) {
+      mittlere--;
+      tiefste++;
+      differenz -= punktwert(2) - punktwert(1);
+    } else if (tiefste > 0) {
+      tiefste--;
+      differenz -= punktwert(1);
+    } else {
+      break;
+    }
+  }
+  while (differenz < -3) {
+    if (tiefste > 0) {
+      tiefste--;
+      mittlere++;
+      differenz += punktwert(2) - punktwert(1);
+    } else if (mittlere > 0) {
+      mittlere--;
+      hoechste++;
+      differenz += punktwert(3) - punktwert(2);
+    } else if (hoechste + mittlere + tiefste < anzahl) {
+      tiefste++;
+      differenz += punktwert(1);
+    } else {
+      break;
+    }
+  }
+
+  sortiert.forEach((ziel, index) => {
+    const stufe: Stufe =
+      index < hoechste
+        ? 3
+        : index < hoechste + mittlere
+          ? 2
+          : index < hoechste + mittlere + tiefste
+            ? 1
+            : 0;
+    stufen.set(ziel.id, stufe);
+  });
 
   return stufen;
 }

@@ -91,6 +91,58 @@
   inline-size: 100%;
 }
 
+/* D-034: area overview above the tree; shows percent, ampel and red competences without hover. */
+.bereiche {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--abstand-2);
+  margin-block: var(--abstand-3) 0;
+}
+
+.bereiche__titel {
+  margin: 0;
+  color: var(--farbe-text-leise);
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.bereiche__liste {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--abstand-1) var(--abstand-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.bereiche__eintrag {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--abstand-1);
+  padding: 0.15rem var(--abstand-2);
+  border: 1px solid var(--farbe-rand);
+  border-radius: var(--radius-rund);
+  background: var(--farbe-flaeche);
+  font-size: 0.82rem;
+}
+
+.bereiche__code {
+  font-family: var(--schrift-mono);
+  font-weight: 700;
+}
+
+.bereiche__wert {
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+}
+
+.bereiche__rot {
+  color: var(--farbe-text-leise);
+}
+
 @media (max-width: 620px) {
   .skilltree-kopf__fortschritt {
     align-items: flex-start;

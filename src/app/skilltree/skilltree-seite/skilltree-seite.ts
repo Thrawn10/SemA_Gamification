@@ -19,6 +19,7 @@ import type { BaumAuswahl } from '../auswahl';
 import { SkilltreeGraph } from '../skilltree-graph/skilltree-graph';
 import { SkilltreeSeitenleiste } from '../skilltree-seitenleiste/skilltree-seitenleiste';
 import { AnforderungId } from '../../shared/ui/anforderung-id/anforderung-id';
+import { AmpelAnzeige } from '../../shared/ui/ampel-anzeige/ampel-anzeige';
 import { FortschrittsAnzeige } from '../../shared/ui/fortschritts-anzeige/fortschritts-anzeige';
 
 /** Learner and coach skilltree page (S-A01–S-A08, S-L02). */
@@ -30,6 +31,7 @@ import { FortschrittsAnzeige } from '../../shared/ui/fortschritts-anzeige/fortsc
     SkilltreeSeitenleiste,
     BadgesAnsichtKomponente,
     AnforderungId,
+    AmpelAnzeige,
     FortschrittsAnzeige,
   ],
   templateUrl: './skilltree-seite.html',

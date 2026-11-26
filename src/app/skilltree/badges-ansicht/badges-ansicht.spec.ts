@@ -131,6 +131,7 @@ describe('BadgesAnsichtKomponente', () => {
     expect(panel).toBeTruthy();
     expect(panel?.open).toBe(false);
     expect(panel?.querySelector('summary')?.textContent).toContain('Noch nicht erreicht (2)');
+    expect(panel?.querySelector('summary')?.textContent).toContain('was noch fehlt');
 
     const gruppen = panel?.querySelectorAll('.badges__gruppe') ?? [];
     expect(gruppen.length).toBe(2);

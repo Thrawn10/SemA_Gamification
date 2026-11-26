@@ -357,6 +357,35 @@ describe('Seed und Bildungsplan-Daten', () => {
     }
   });
 
+  it('D-033: jedes Drei-Stufen-Konto zeigt erklärte und geübte Leistungsziele', async () => {
+    for (const login of ['nora', 'luca', 'sara']) {
+      await umgebung.sitzung.anmelden(login);
+      const ansicht = await umgebung.skilltree.laden(ausbildungVon(umgebung, login).id);
+      const stufen = ansicht.bereiche.flatMap((bereich) =>
+        bereich.kompetenzen.flatMap((kompetenz) =>
+          kompetenz.leistungsziele.map((ziel) => ziel.stufe),
+        ),
+      );
+
+      // T3/A-03: the three-stage model must be visible in every apprenticeship account.
+      expect(stufen.filter((stufe) => stufe === 0).length).toBeGreaterThan(0);
+      expect(stufen.filter((stufe) => stufe === 1).length).toBeGreaterThanOrEqual(3);
+      expect(stufen.filter((stufe) => stufe === 2).length).toBeGreaterThanOrEqual(3);
+      expect(stufen.filter((stufe) => stufe === 3).length).toBeGreaterThan(0);
+      expect(ansicht.fortschritt).toBe(45);
+    }
+  });
+
+  it('D-033: Rückmeldungen passen zur bestätigten Stufe', () => {
+    const widerspruch = umgebung.seed.stufenereignisse.filter(
+      (ereignis) =>
+        ereignis.aktion === 'BESTAETIGT' &&
+        ereignis.stufe === 2 &&
+        ereignis.kommentar?.toLowerCase().includes('selbständig'),
+    );
+    expect(widerspruch).toEqual([]);
+  });
+
   it('D-022: die PiBS-Ausbildung kennt nur abgeschlossene Leistungsziele', async () => {
     const mia = ausbildungVon(umgebung, 'mia');
     const plan = umgebung.seed.vorlagen.find((vorlage) => vorlage.id === mia.vorlageId);

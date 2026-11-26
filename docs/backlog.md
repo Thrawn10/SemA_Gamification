@@ -34,3 +34,6 @@ decision. The specification wins for product behaviour; anything not in it belon
   ~33 Tab stops per skilltree visit.
 - **Read the materialised badge grants.** Either use `Badge-Vergabe` for display (with replay as a
   consistency check, SPEC 5.6) or drop the write-only table (Q-012).
+- **Search a Leistungsziel by text.** The tree only shows competence titles; an objective is reachable
+  after opening its competence. T1 is possible with a code, but a text search or a global objective
+  list would shorten the first-open orientation (Q-01).

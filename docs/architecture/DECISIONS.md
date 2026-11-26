@@ -567,3 +567,51 @@ reading that the human still has to confirm; it is also mirrored in
   current level of every objective unchanged. `SEED_VERSION` rises to 3 so existing browsers reseed
   (D-023). The seed table in SPEC 9 is not edited; this ADR is the current value set for the build.
 - Status: BESTÄTIGT (human decision in the session)
+
+## D-033 Realistic stage mix in the evaluation seed
+
+- Bezug: SPEC 9 point 2, T3/A-03, D-032, human request 2026-11-26
+- Entscheid: `verteileStufen` no longer assigns the levels greedily from the top. It starts with a
+  realistic mix of 39 % top level, 10 % practised, 6 % explained and 45 % open, then shifts the
+  counts until the point sum is within ±3 points of the 45 % target (SPEC 9 point 2). Higher ranks
+  stay earlier in the tree, so the tree still grows from bottom to top. Seeded feedback comments now
+  come from a stage-specific pool: an «erklärt» or «geübt» confirmation never carries a
+  «selbständig» sentence. `SEED_VERSION` rises to 4.
+- Grund: the previous distribution produced 65 top-level and only two explained objectives on Nora,
+  no practised objective on Nora/Sara and one on Luca. The evaluation task T3 asks participants to
+  name the level of three objectives (erklärt, geübt, selbständig); it could not be tested reliably,
+  and the random comments occasionally contradicted the confirmed level (T6/A-08).
+- Hinweis: progress stays at 45 % in every account (D-032). Current three-stage accounts show 9–11
+  explained, 16–18 practised, 56–69 top-level objectives; PiBS stays binary (D-022). The first
+  competence of a tree usually remains fully top-level because early nodes are further advanced;
+  the tester script names objectives from different competences. The mix is a seed property, not a
+  rule; `packages/regeln` still computes everything from the events.
+- Status: BESTÄTIGT (human request 2026-11-26)
+
+## D-034 Visible area overview above the skilltree
+
+- Bezug: SPEC S-A02, S-A03, T2/A-04, human request 2026-11-26
+- Entscheid: a compact row above the tree lists every area with its code, traffic-light symbol,
+  percent and number of red competences (`bereiche__eintrag`). The full area title stays in the
+  visually hidden text, the tree footer and the area sidebar. The tree itself keeps the S-A03
+  information (code and title on the area base); the overview is outside the graph.
+- Grund: before this change the per-area percent, ampel and red count were only reachable through
+  the hover/focus tooltip or by opening each area sidebar. T2 asks for the overall state and the most
+  advanced area; comparing five to eight areas this way was slow and, with Nora's 55 % versus 54 %,
+  unnecessarily error-prone. The overview makes the per-area values of S-A02 visible at a glance and
+  works on touch devices as well.
+- Hinweis: no rule, stored value or event was added; the row derives from the loaded view. It also
+  appears in the coach view because that view reuses the same page. Sorting stays in plan order, so
+  the overview does not give away which area is first.
+- Status: BESTÄTIGT (human request 2026-11-26)
+
+## D-035 Badge panel names what is still missing
+
+- Bezug: SPEC S-A07, T5/A-06, D-031, human request 2026-11-26
+- Entscheid: the summary of the collapsed not-yet-earned panel now reads «Noch nicht erreicht (n) –
+  was noch fehlt». The panel stays collapsed by default, as D-031 requires.
+- Grund: T5 asks what another badge still needs. D-031 deliberately de-emphasised unearned badges;
+  the clearer summary keeps that hierarchy but tells participants that the criteria and progress are
+  inside the panel.
+- Hinweis: copy only; badge order and the collapsed default are unchanged.
+- Status: BESTÄTIGT (human request 2026-11-26)

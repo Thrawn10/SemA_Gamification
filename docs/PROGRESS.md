@@ -10,6 +10,38 @@ accounts (APP, PLA, MED and PiBS) and keeps the practice-trainer role behind a h
 the remaining accessibility polish). The spec in [`spec/SPEC.md`](spec/SPEC.md) is still the source of
 truth.
 
+## Evaluationsvorbereitung: Stufenmix, Bereichsübersicht, Tester-Skript (2026-11-26)
+
+- Human request after the tester-task check: make the seven tester tasks T1–T7 reliably possible
+  with the current build. The check found three gaps: the seed had almost no explained/practised
+  objectives (T3/A-03), per-area values were only reachable through tooltips or the sidebar
+  (T2/A-04), and the not-yet-earned badge panel did not say that it contains the missing criteria
+  (T5/A-06). Recorded as D-033–D-035.
+- T3/A-03: `verteileStufen` now starts from a realistic mix of 39 % top level, 10 % practised,
+  6 % explained and 45 % open, then shifts the counts until the point sum is within ±3 points of the
+  45 % target (D-033). All three-stage accounts now contain all levels: Nora 9/16/56, Luca 11/18/69,
+  Sara 9/16/62 (erklärt/geübt/selbständig; the rest is open). Progress stays 45 % in every account
+  (D-032). Seeded feedback comments are stage-specific, so a «geübt» confirmation no longer carries
+  a «selbständig» sentence. `SEED_VERSION` rises to 4, so existing browsers reseed (D-023).
+- T2/A-04: a compact row above the tree lists every area with code, traffic-light symbol, percent
+  and number of red competences (`bereiche__eintrag`, D-034). The values of S-A02 are visible
+  without hover or opening each area; the tree itself keeps its S-A03 node language.
+- T5/A-06: the collapsed panel now reads «Noch nicht erreicht (n) – was noch fehlt» (D-035). It
+  stays collapsed by default, as D-031 requires, but names its content.
+- Tester script: `docs/evaluation/TESTER-SKRIPT.md` contains the participant tasks, the exact
+  objectives for Nora (standard) and the other three accounts, the expected answers and the
+  fallback notes (T1 search gap, T3 stage codes, T6 named confirmation, T7 learning locations).
+- Requirements covered: S-A02, S-A03, S-A07, T2/A-04, T3/A-03, T5/A-06, T6/A-08, T7/A-10; D-033–D-035,
+  building on D-032.
+- Tests: 135 in 25 files green, including a D-033 seed test (all levels in every three-stage
+  account, progress 45 %, no stage-2 comment with «selbständig») and a page test for the area
+  overview. `ng build`, `npm run check:components` and Prettier are green. The browser checks from
+  the badge iteration were not repeated for the new strip; component tests cover it.
+- Still open: T1 has no search or global objective list (added to `docs/backlog.md`); Nora's strongest
+  two areas are 55 % and 54 %, so the test script uses the visible overview (Luca is clearer with
+  81 %); T6 must use one of the named objectives because most early objectives only show the admin
+  start-state import.
+
 ## Gleicher Seed-Status für alle Nachwuchskräfte (2026-11-26)
 
 - Human request: for the scientific evaluation every learner account must show the same status and
@@ -144,13 +176,14 @@ Status values: `todo`, `in-progress`, `blocked`, `done`, `removed` (intentionall
 
 ## Verification
 
-- `npx ng build` — green, no budget warnings. Initial bundle ≈ 312 kB raw / 85 kB transfer.
-- `npx ng test --no-watch` — green, 130 tests in 25 files (rules, services/seed, app shell,
+- `npx ng build` — green, no budget warnings. Initial bundle ≈ 313 kB raw / 85 kB transfer.
+- `npx ng test --no-watch` — green, 135 tests in 25 files (rules, services/seed, app shell,
   per-component and per-page tests).
 - `npx prettier --check .` — green.
 - `npm run check:components` — green (four-file rule, no inline templates, D-018).
-- Headless Chrome at 1440×1200, 800×1000 and 390×900 — badges podium, collapsed/expanded panel
-  and the single-column podium at mobile; no new horizontal overflow from the badges tab.
+- Headless Chrome — the badge podium and the collapsed/expanded panel were checked at 1440×1200,
+  800×1000 and 390×900 before D-034/D-035; the new area strip and the badge summary are covered by
+  component tests, but not re-checked in a browser.
 - `ng lint` — not available (no `angular-eslint`).
 
 ## Component structure (D-018, D-020)
