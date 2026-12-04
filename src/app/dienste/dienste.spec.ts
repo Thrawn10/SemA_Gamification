@@ -290,9 +290,9 @@ describe('Seed und Bildungsplan-Daten', () => {
     TestBed.resetTestingModule();
   });
 
-  it('D-021/D-022: der Seed enthält eine Lernende pro Beruf plus die PiBS-Studentin', () => {
+  it('D-021/D-022/D-036: der Seed enthält eine Lernende pro Beruf plus die PiBS-Studentin', () => {
     const lernende = umgebung.seed.benutzer.filter((person) => person.rolle === 'LERNENDE');
-    expect(lernende).toHaveLength(4);
+    expect(lernende).toHaveLength(5);
 
     const lehrberufe = lernende.map((person) => {
       const ausbildung = umgebung.seed.ausbildungen.find(
@@ -306,13 +306,13 @@ describe('Seed und Bildungsplan-Daten', () => {
     });
 
     expect(new Set(lehrberufe)).toEqual(
-      new Set(['lb-INF-APP', 'lb-INF-PLA', 'lb-MED', 'lb-INF-PIBS']),
+      new Set(['lb-INF-APP', 'lb-INF-PLA', 'lb-MED', 'lb-INF-PIBS', 'lb-EDB']),
     );
   });
 
   it('D-032: alle Lernenden stehen im gleichen Lehrjahr und haben denselben Status', async () => {
     const lernende = umgebung.seed.benutzer.filter((person) => person.rolle === 'LERNENDE');
-    expect(lernende).toHaveLength(4);
+    expect(lernende).toHaveLength(5);
 
     const ersterBeginn = ausbildungVon(umgebung, 'nora').lehrbeginn;
     const fortschritte: number[] = [];
@@ -358,7 +358,7 @@ describe('Seed und Bildungsplan-Daten', () => {
   });
 
   it('D-033: jedes Drei-Stufen-Konto zeigt erklärte und geübte Leistungsziele', async () => {
-    for (const login of ['nora', 'luca', 'sara']) {
+    for (const login of ['nora', 'luca', 'sara', 'lea']) {
       await umgebung.sitzung.anmelden(login);
       const ansicht = await umgebung.skilltree.laden(ausbildungVon(umgebung, login).id);
       const stufen = ansicht.bereiche.flatMap((bereich) =>
@@ -433,6 +433,27 @@ describe('Seed und Bildungsplan-Daten', () => {
     expect(meilensteinBereitschaft('BBC', index, new Map(), meilensteinStati([]), 0)).toBe(
       '0 von 126 Leistungszielen mit Lernort Basislehrjahr mindestens erklärt.',
     );
+  });
+
+  it('D-036: EdB zählt 5 Bereiche, 28 Kompetenzen und 136 Leistungsziele', () => {
+    const edb = umgebung.seed.vorlagen.find((vorlage) => vorlage.lehrberufId === 'lb-EDB');
+    expect(edb).toBeDefined();
+    expect(edb?.stufenmodell).toBe('DREI_STUFEN');
+
+    const bereiche = umgebung.seed.bereiche.filter((bereich) => bereich.vorlageId === edb?.id);
+    const bereichIds = new Set(bereiche.map((bereich) => bereich.id));
+    const kompetenzen = umgebung.seed.kompetenzen.filter((kompetenz) =>
+      bereichIds.has(kompetenz.bereichId),
+    );
+    const kompetenzIds = new Set(kompetenzen.map((kompetenz) => kompetenz.id));
+    const leistungsziele = umgebung.seed.leistungsziele.filter((ziel) =>
+      kompetenzIds.has(ziel.kompetenzId),
+    );
+
+    expect(bereiche).toHaveLength(5);
+    expect(kompetenzen).toHaveLength(28);
+    expect(leistungsziele).toHaveLength(136);
+    expect(kompetenzen.every((kompetenz) => kompetenz.moduleBasislehrjahr.length > 0)).toBe(true);
   });
 
   it('TF21: die Dienst-Testsuite läuft gegen den In-Memory-Adapter', async () => {

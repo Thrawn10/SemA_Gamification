@@ -14,13 +14,13 @@ describe('DemoLeiste', () => {
     TestBed.resetTestingModule();
   });
 
-  it('zeigt die vier Lernenden und den Praxisbildner-Mock, aber kein Admin-Konto (N-11, D-021, D-022)', async () => {
+  it('zeigt alle Lernenden und den Praxisbildner-Mock, aber kein Admin-Konto (N-11, D-021, D-036)', async () => {
     await umgebung.sitzung.anmelden('luca');
     const fixture = TestBed.createComponent(DemoLeiste);
     fixture.detectChanges();
 
     await warteBis(fixture, () => {
-      expect(element(fixture).querySelectorAll('option').length).toBe(6);
+      expect(element(fixture).querySelectorAll('option').length).toBe(7);
     });
 
     const auswahl = element(fixture).querySelector<HTMLSelectElement>('select');
@@ -28,6 +28,7 @@ describe('DemoLeiste', () => {
     expect(auswahl?.selectedOptions[0]?.value).toBe('luca');
     expect(auswahl?.textContent).not.toContain('Admin');
     expect(auswahl?.textContent).toContain('Mia Keller');
+    expect(auswahl?.textContent).toContain('Lea Steiner');
     expect(auswahl?.textContent).toContain('Daniel Roth');
     expect(auswahl?.textContent).toContain('Petra Lang');
   });

@@ -615,3 +615,27 @@ reading that the human still has to confirm; it is also mirrored in
   inside the panel.
 - Hinweis: copy only; badge order and the collapsed default are unchanged.
 - Status: BESTÄTIGT (human request 2026-11-26)
+
+## D-036 EdB as a fifth learning plan with the same demo status
+
+- Bezug: Q-017, SPEC Kap. 9 and §7.3, D-032; human request 2026-12-04 with the workbook
+  `Vorlage_Bildungsplan EdB 2024 (1).xlsx`
+- Entscheid: the prototype gains the plan `EDB` (Entwickler/in digitales Business EFZ, 2024) with
+  the 28 documented handlungskompetenzen in five areas (A–E) and 136 Leistungsziele. The template
+  is `public/vorlagen/vorlage-edb.json`, is loaded by `vorlagen-lader.ts` and is part of the seed
+  through the new learner account `lea` (Lea Steiner). The JSON is the converter output
+  `fixtures/bildungsplaene/vorlage-edb-2024.json` with fragmented ÜK module lines joined; the
+  Basislehrjahr module numbers come from the workbook columns C–E, the Berufsfachschule column is
+  empty in the source (Q-016) and the ÜK lists are taken over. The plan uses the three-stage model.
+  `lea` is assigned to Daniel Roth.
+- Grund: the human asked to extend the prototype with the EdB profile and to align its
+  Ausbildungsstand with the other profiles. Test participants can now choose an additional
+  non-IT profession; the plan structure (areas, competences, objectives, modules) comes directly
+  from the supplied Bildungsplan.
+- Hinweis: the account follows D-032 exactly: same Lehrbeginn, 45 % progress, BBC reached, no
+  IPA/LAP, two open requests and one rejected request, a start-state import and one reversed
+  confirmation. `SEED_VERSION` rises to 5 so existing browsers reseed (D-023). Only the plan data
+  and the EdB-specific request texts differ. Taxonomies and objective wording were taken from the
+  workbook by the converter (with obvious OCR artefacts such as `_x0002_` and the `g2.5` typo
+  corrected to `d2.5`).
+- Status: BESTÄTIGT (human request 2026-12-04)

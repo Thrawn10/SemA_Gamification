@@ -14,8 +14,8 @@ The UI copy is German with Swiss spelling; the specification
 - Coach view: sortable overview of assigned learners, collected requests with confirm/reject,
   direct confirmation and withdrawal in the tree, milestone confirmation.
 - Violet prototype bar (`DEMO_MODE`) with role switch, requirement IDs, review and reset.
-- Preloaded seed: four learning plans (APP, PLA, MED and the binary PiBS plan) with one learner each,
-  deterministic stage events, requests, history and badges. No upload or setup step is required.
+- Preloaded seed: five learning plans (APP, PLA, MED, EdB and the binary PiBS plan) with one learner
+  each, deterministic stage events, requests, history and badges. No upload or setup step is required.
 
 Data lives in IndexedDB in the browser and is seeded on first start. There is no backend yet; the
 ports and adapters are prepared for one (see `docs/architecture/DECISIONS.md`).
@@ -29,14 +29,16 @@ npm start        # http://localhost:4200
 
 Choose a test account on the login page (no password, pseudonymised demo data):
 
-| Login  | Person     | Profession               |
-| ------ | ---------- | ------------------------ |
-| `nora` | Nora Frei  | Applikationsentwicklerin |
-| `luca` | Luca Meier | Plattformentwickler      |
-| `sara` | Sara Huber | Mediamatikerin           |
-| `mia`  | Mia Keller | PiBS-Studentin           |
+| Login  | Person      | Profession                      |
+| ------ | ----------- | ------------------------------- |
+| `nora` | Nora Frei   | Applikationsentwicklerin        |
+| `luca` | Luca Meier  | Plattformentwickler             |
+| `sara` | Sara Huber  | Mediamatikerin                  |
+| `lea`  | Lea Steiner | Entwicklerin digitales Business |
+| `mia`  | Mia Keller  | PiBS-Studentin                  |
 
-The four accounts share the same training year and progress (D-032); only the plan data differs.
+The five accounts share the same training year and progress (D-032); only the plan data differs.
+The EdB plan comes from the 2024 Bildungsplan (D-036).
 The evaluation script for the tester tasks T1–T7, including the exact objectives and expected
 answers, is in [`docs/evaluation/TESTER-SKRIPT.md`](docs/evaluation/TESTER-SKRIPT.md).
 

@@ -14,4 +14,5 @@ export const TEXTVERWEISE: Readonly<Record<string, readonly [string, string][]>>
     ['a1', 'e1'],
   ],
   MED: [],
+  EDB: [],
 };

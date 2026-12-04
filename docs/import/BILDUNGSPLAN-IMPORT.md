@@ -37,7 +37,8 @@ Die Zahlen entsprechen den Kontrollwerten aus SPEC 10.2 (APP 145 statt 146
 Einträge wegen des doppelten `a5.2`; PLA 177 statt 178). Die erzeugten Dateien
 liegen unter `fixtures/bildungsplaene/`. Sie ersetzen die bestehenden
 `public/vorlagen/*.json` **nicht**; ein Einspielen in die App erfolgt bewusst
-separat.
+separat. Ausnahme seit D-036: `vorlage-edb-2024.json` ist die Grundlage für
+`public/vorlagen/vorlage-edb.json` (mit zusammengeführten ÜK-Zeilenumbrüchen).
 
 ## Excel-Zuordnung (APP, PLA, EdB)
 

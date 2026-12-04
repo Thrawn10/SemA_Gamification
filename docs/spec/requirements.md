@@ -67,20 +67,20 @@ every detail. IDs are the stable IDs used in the spec and in test names. Status 
 
 ## 4 All roles
 
-| ID    | Requirement (short)                                                                                        | Status |
-| ----- | ---------------------------------------------------------------------------------------------------------- | ------ |
-| S-Q01 | “Meine Daten” reachable from the header, role-dependent data/permission table, no tracking note.           | done   |
-| N-03  | `UEBERNOMMEN` counts as confirmed and can be withdrawn.                                                    | done   |
-| N-04  | `Benutzereinstellung.badgesAusgeblendet`.                                                                  | done   |
-| N-05  | Learning locations optional per objective, fallback to the competence.                                     | done   |
-| N-06  | Rejection requires a reason visible to the learner.                                                        | done   |
-| N-07  | One open request per objective.                                                                            | done   |
-| N-08  | Taxonomy column is authoritative.                                                                          | done   |
-| N-09  | Role name “Praxisbildner/in”.                                                                              | done   |
-| N-10  | Three apprenticeship professions in the MVP (APP, PLA, MED); PiBS is a fourth plan added by D-022 (Q-019). | done   |
-| N-11  | Violet prototype control bar with role switch, requirement IDs, review and reset; app never uses violet.   | done   |
-| N-12  | Frontend-first MVP with IndexedDB and replaceable adapters.                                                | done   |
-| N-13  | Angular 22 and the Angular style guide.                                                                    | done   |
+| ID    | Requirement (short)                                                                                                                                                   | Status |
+| ----- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------ |
+| S-Q01 | “Meine Daten” reachable from the header, role-dependent data/permission table, no tracking note.                                                                      | done   |
+| N-03  | `UEBERNOMMEN` counts as confirmed and can be withdrawn.                                                                                                               | done   |
+| N-04  | `Benutzereinstellung.badgesAusgeblendet`.                                                                                                                             | done   |
+| N-05  | Learning locations optional per objective, fallback to the competence.                                                                                                | done   |
+| N-06  | Rejection requires a reason visible to the learner.                                                                                                                   | done   |
+| N-07  | One open request per objective.                                                                                                                                       | done   |
+| N-08  | Taxonomy column is authoritative.                                                                                                                                     | done   |
+| N-09  | Role name “Praxisbildner/in”.                                                                                                                                         | done   |
+| N-10  | Three apprenticeship professions in the MVP (APP, PLA, MED); EdB is a fourth apprenticeship plan added by D-036 (Q-017) and PiBS a fifth plan added by D-022 (Q-019). | done   |
+| N-11  | Violet prototype control bar with role switch, requirement IDs, review and reset; app never uses violet.                                                              | done   |
+| N-12  | Frontend-first MVP with IndexedDB and replaceable adapters.                                                                                                           | done   |
+| N-13  | Angular 22 and the Angular style guide.                                                                                                                               | done   |
 
 ## 5 Import
 

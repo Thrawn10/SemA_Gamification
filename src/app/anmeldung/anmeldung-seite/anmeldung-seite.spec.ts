@@ -14,12 +14,12 @@ describe('AnmeldungSeite', () => {
     TestBed.resetTestingModule();
   });
 
-  it('zeigt genau ein Lernenden-Konto pro Beruf plus das PiBS-Konto (D-021, D-022)', async () => {
+  it('zeigt genau ein Lernenden-Konto pro Beruf plus das PiBS-Konto (D-021, D-022, D-036)', async () => {
     const fixture = TestBed.createComponent(AnmeldungSeite);
     fixture.detectChanges();
     await warteBis(fixture, () => {
       expect(element(fixture).querySelectorAll('.anmeldung__gruppe .anmeldung__konto').length).toBe(
-        4,
+        5,
       );
     });
 
@@ -27,6 +27,7 @@ describe('AnmeldungSeite', () => {
       (knoten) => knoten.textContent?.trim(),
     );
     expect(namen?.sort()).toEqual([
+      'Lea Steiner (Entwicklerin digitales Business)',
       'Luca Meier (Plattformentwickler)',
       'Mia Keller (PiBS-Studentin)',
       'Nora Frei (Applikationsentwicklerin)',
@@ -55,7 +56,7 @@ describe('AnmeldungSeite', () => {
     fixture.detectChanges();
     await warteBis(fixture, () => {
       expect(element(fixture).querySelectorAll('.anmeldung__gruppe .anmeldung__konto').length).toBe(
-        4,
+        5,
       );
     });
 

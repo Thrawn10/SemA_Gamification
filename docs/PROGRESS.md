@@ -1,14 +1,33 @@
 # Progress
 
-Last updated: 2026-11-26
+Last updated: 2026-12-04
 
 ## Current phase
 
-MVP complete through M5. The validation build now starts with preloaded mock data for four learner
-accounts (APP, PLA, MED and PiBS) and keeps the practice-trainer role behind a hidden mock login
-(D-021, D-022, Q-018). M6 (admin route and file upload) was removed; M7 is in progress (Playwright and
-the remaining accessibility polish). The spec in [`spec/SPEC.md`](spec/SPEC.md) is still the source of
-truth.
+MVP complete through M5. The validation build now starts with preloaded mock data for five learner
+accounts (APP, PLA, MED, EdB and PiBS) and keeps the practice-trainer role behind a hidden mock login
+(D-021, D-022, D-036, Q-018). M6 (admin route and file upload) was removed; M7 is in progress
+(Playwright and the remaining accessibility polish). The spec in [`spec/SPEC.md`](spec/SPEC.md) is
+still the source of truth.
+
+## EdB profile in the seed (2026-12-04)
+
+- Human request: extend the prototype with the Entwickler/in digitales Business EFZ profile from the
+  supplied 2024 Bildungsplan and align its Ausbildungsstand with the existing profiles. Recorded as
+  D-036; resolves Q-017.
+- New template `public/vorlagen/vorlage-edb.json`: five areas A–E, 28 competences and 136
+  Leistungsziele. It is the converter output `fixtures/bildungsplaene/vorlage-edb-2024.json` with
+  fragmented ÜK module lines joined; the Basislehrjahr module numbers come from columns C–E, the
+  Berufsfachschule column is empty in the source (Q-016). No content was invented.
+- Seed: new learner `lea` (Lea Steiner, Entwicklerin digitales Business), assigned to Daniel Roth.
+  The account uses the three-stage model and follows D-032 exactly: same Lehrbeginn, 45 % progress,
+  BBC reached, no IPA/LAP, two open requests plus one rejected request, start-state import and one
+  reversed confirmation. `SEED_VERSION` rises to 5 so browsers reseed (D-023).
+- EdB carries Basislehrjahr module numbers in all 28 competences, so its BBC readiness counts the
+  plan like in the other apprenticeship accounts. The milestone is seeded like in every account.
+- Requirements covered: N-10 (extension), N-11, D-032, D-036. Tests updated to five learner
+  accounts, five plans and the larger coach overview. `ng build`, 136 tests and
+  `npm run check:components` are green; Prettier is clean.
 
 ## Evaluationsvorbereitung: Stufenmix, Bereichsübersicht, Tester-Skript (2026-11-26)
 
@@ -136,16 +155,16 @@ truth.
 
 ## Milestones
 
-| Milestone | Title                        | Status      | Evidence                                                                                               |
-| --------- | ---------------------------- | ----------- | ------------------------------------------------------------------------------------------------------ |
-| M0        | Gerüst                       | mostly done | Angular 22 workspace, `packages/regeln`, `packages/vertraege`, Prettier; ESLint and Playwright open    |
-| M1        | Regelmodul                   | done        | `packages/regeln/src/*`, 21 rule tests (TF1–TF3c, TF7, TF10–TF12, TF16–TF19, R-B4, R-M1)               |
-| M2        | Daten                        | done        | contracts, ports, IndexedDB + in-memory adapters, fixtures APP/PLA/MED/PiBS, seed, export/import/reset |
-| M3        | Anwendungsdienste und Rechte | done        | `src/app/dienste/`, service and seed tests (TF4, TF5, TF8, TF13–TF15, TF20, TF21, D-013, D-021)        |
-| M4        | UI Lernende                  | done        | login, skilltree graph, sidebar, requests, history, badges, “Meine Daten”, demo bar                    |
-| M5        | UI Praxisbildner/in          | done        | coach overview, requests, confirm/withdraw, milestone confirmation                                     |
-| M6        | Import/Upload                | removed     | admin route, Excel/PDF and template-JSON upload deleted; seed covers all four plans (D-021)            |
-| M7        | Feinschliff                  | in progress | tokens, dark mode, a11y review fixes; axe run and Playwright still open                                |
+| Milestone | Title                        | Status      | Evidence                                                                                                   |
+| --------- | ---------------------------- | ----------- | ---------------------------------------------------------------------------------------------------------- |
+| M0        | Gerüst                       | mostly done | Angular 22 workspace, `packages/regeln`, `packages/vertraege`, Prettier; ESLint and Playwright open        |
+| M1        | Regelmodul                   | done        | `packages/regeln/src/*`, 21 rule tests (TF1–TF3c, TF7, TF10–TF12, TF16–TF19, R-B4, R-M1)                   |
+| M2        | Daten                        | done        | contracts, ports, IndexedDB + in-memory adapters, fixtures APP/PLA/MED/EdB/PiBS, seed, export/import/reset |
+| M3        | Anwendungsdienste und Rechte | done        | `src/app/dienste/`, service and seed tests (TF4, TF5, TF8, TF13–TF15, TF20, TF21, D-013, D-021)            |
+| M4        | UI Lernende                  | done        | login, skilltree graph, sidebar, requests, history, badges, “Meine Daten”, demo bar                        |
+| M5        | UI Praxisbildner/in          | done        | coach overview, requests, confirm/withdraw, milestone confirmation                                         |
+| M6        | Import/Upload                | removed     | admin route, Excel/PDF and template-JSON upload deleted; seed covers all five plans (D-021, D-036)         |
+| M7        | Feinschliff                  | in progress | tokens, dark mode, a11y review fixes; axe run and Playwright still open                                    |
 
 ## Task status
 
@@ -154,10 +173,10 @@ truth.
 | setup-agents | Split the agent bundle into OpenCode agents, commands and role docs  | —                                                     | `.opencode/`, `docs/agents`              | done    | `.opencode/`, `docs/agents/`, `docs/AGENT-SETUP.md`                           |
 | rules-core   | Stages, progress, traffic light, plan index, milestones, badges      | R-S1–R-S6, R-F1–R-F6, R-M1–R-M3, R-B1–R-B8, R-T1–R-T4 | `packages/regeln`                        | done    | 21 tests                                                                      |
 | contracts    | DTOs, commands, results, error codes, German labels                  | SPEC Kap. 6                                           | `packages/vertraege`                     | done    | `@skilltree/vertraege`                                                        |
-| fixtures     | Generate APP/PLA/MED template JSON from the spec appendices          | SPEC 7.4, T-V5                                        | `tools/`, `public/vorlagen`              | done    | counts 5/25/145, 6/33/177, 6/24/158                                           |
-| data-layer   | Ports, IndexedDB adapter, per-port adapters, session store, seed     | SPEC 0.7, N-12, Kap. 9                                | `src/app/daten`                          | done    | deterministic seed, 4 plans, 4 visible learner accounts                       |
+| fixtures     | Generate APP/PLA/MED/EdB template JSON from the spec appendices      | SPEC 7.4, T-V5, D-036                                 | `tools/`, `public/vorlagen`              | done    | counts 5/25/145, 6/33/177, 6/24/158, 5/28/136                                 |
+| data-layer   | Ports, IndexedDB adapter, per-port adapters, session store, seed     | SPEC 0.7, N-12, Kap. 9                                | `src/app/daten`                          | done    | deterministic seed, 5 plans, 5 visible learner accounts                       |
 | app-services | Access rules, session, skilltree, confirmation, requests, milestones | SPEC 10.2 (TF4, TF5, TF8, TF13–TF15, TF20, TF21)      | `src/app/dienste`                        | done    | `Zugriff`, `SitzungDienst`, `SkilltreeDienst`, …                              |
-| mock-data    | Preloaded seed, four learner accounts, hidden trainer login          | N-10, N-11, D-021, D-022                              | `src/app/daten/lokal`                    | done    | APP/PLA/MED/PiBS with events, requests, history, badges                       |
+| mock-data    | Preloaded seed, five learner accounts, hidden trainer login          | N-10, N-11, D-021, D-022, D-036                       | `src/app/daten/lokal`                    | done    | APP/PLA/MED/EdB/PiBS with events, requests, history, badges                   |
 | learner-ui   | Skilltree graph, sidebar, request form, history, badges              | S-A01–S-A08, S-Q01                                    | `src/app/skilltree`                      | done    | keyboard focus, tooltips, mobile horizontal scroll                            |
 | rewards      | Larger responsive tree and per-area reward board below the graph     | S-A02, S-A03, S-A07, R-B3, N-04, D-024                | `src/app/skilltree`                      | done    | 150–284 px columns, badge + competence counts per Ast; board removed by D-028 |
 | graph-ux     | Orthogonal edge lanes, node states and mouse panning in the tree     | S-A02, S-A03, R-E1, R-T2, D-026                       | `src/app/skilltree`                      | done    | lanes, ✓/▶/… badges, drag-to-pan, focusable card                              |

@@ -36,6 +36,7 @@ import {
 import appVorlage from '../../public/vorlagen/vorlage-inf-app.json';
 import plaVorlage from '../../public/vorlagen/vorlage-inf-pla.json';
 import medVorlage from '../../public/vorlagen/vorlage-med.json';
+import edbVorlage from '../../public/vorlagen/vorlage-edb.json';
 import pibsVorlage from '../../public/vorlagen/vorlage-inf-pibs.json';
 
 /** Template fixtures used by the deterministic seed (SPEC 7.4). */
@@ -43,6 +44,7 @@ export const VORLAGEN: readonly VorlageImport[] = [
   appVorlage as unknown as VorlageImport,
   plaVorlage as unknown as VorlageImport,
   medVorlage as unknown as VorlageImport,
+  edbVorlage as unknown as VorlageImport,
   pibsVorlage as unknown as VorlageImport,
 ];
 

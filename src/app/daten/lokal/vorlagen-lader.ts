@@ -4,6 +4,7 @@ const DATEIEN = [
   'vorlage-inf-app.json',
   'vorlage-inf-pla.json',
   'vorlage-med.json',
+  'vorlage-edb.json',
   'vorlage-inf-pibs.json',
 ];
 

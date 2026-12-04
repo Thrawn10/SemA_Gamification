@@ -20,13 +20,14 @@ describe('UebersichtSeite', () => {
     fixture.detectChanges();
 
     await warteBis(fixture, () => {
-      expect(element(fixture).querySelectorAll('tbody tr').length).toBe(3);
+      expect(element(fixture).querySelectorAll('tbody tr').length).toBe(4);
     });
 
     const kopf = element(fixture).querySelector('.seite__titel')?.textContent;
     expect(kopf).toContain('Meine Lernenden');
     expect(element(fixture).textContent).toContain('Nora Frei');
     expect(element(fixture).textContent).toContain('Mia Keller');
+    expect(element(fixture).textContent).toContain('Lea Steiner');
   });
 
   it('Reiter «Offene Anfragen» listet die Anfragen', async () => {

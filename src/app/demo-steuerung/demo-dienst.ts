@@ -16,7 +16,8 @@ export class DemoDienst {
 
   async laden(): Promise<void> {
     // The admin account has no route in the prototype any more (D-021); keep the switcher to the
-    // four learner accounts (including the PiBS student, D-022) and the hidden practice-trainer mock.
+    // learner accounts (including EdB, D-036, and the PiBS student, D-022) and the hidden
+    // practice-trainer mock.
     const konten = await this.sitzung.konten();
     this.konten.set(konten.filter((konto) => konto.rolle !== 'ADMIN'));
   }

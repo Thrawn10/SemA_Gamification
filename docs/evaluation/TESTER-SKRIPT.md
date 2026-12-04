@@ -1,6 +1,6 @@
 # Tester-Skript — Skilltree-Prototyp
 
-Stand: 26.11.2026 · Seed-Version 4 (D-032, D-033) · Bereichsübersicht (D-034) ·
+Stand: 04.12.2026 · Seed-Version 5 (D-032, D-033, D-036) · Bereichsübersicht (D-034) ·
 Badge-Panel (D-035)
 
 Dieses Skript führt Testpersonen durch die Aufgaben T1–T7. **Teil A** wird vorgelesen oder
@@ -9,7 +9,7 @@ ausgehändigt. **Teil B** ist der Antwortschlüssel und darf den Testpersonen ni
 ## Vorbereitung
 
 1. `npm start` und <http://localhost:4200> öffnen.
-2. Standardkonto: **Nora Frei (Applikationsentwicklerin)**. Alle vier Lernenden-Konten haben denselben
+2. Standardkonto: **Nora Frei (Applikationsentwicklerin)**. Alle fünf Lernenden-Konten haben denselben
    Gesamtstand von 45 % (D-032); nur die Bereichswerte und die Planinhalte unterscheiden sich.
 3. Die violette Leiste ist die Prototyp-Steuerung und nicht Teil der App. Zwischen zwei Personen
    «Demo-Daten zurücksetzen» drücken, damit alle denselben Startstand sehen.
@@ -56,6 +56,10 @@ hat, wann und mit welcher Rückmeldung.
 
 ### Andere Konten (falls die Studie ein anderes Konto verwendet)
 
+Das EdB-Konto **Lea Steiner** folgt demselben D-032-Status (45 %, BBC, zwei offene und eine
+abgelehnte Anfrage). Für T2–T7 gelten die Antworten des jeweiligen Plans; der Schlüssel unten nennt
+weiterhin die drei ursprünglichen Vergleichskonten.
+
 | Aufgabe | Sara (MED)                                                                                                   | Luca (PLA)                                                                                                         | Mia (PiBS, binär)                                                                                                             |
 | ------- | ------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------- |
 | **T2**  | 45 %; **E 62 %** (C 57 %, B 56 %, D 39 %, A 26 %)                                                            | 45 %; **B 81 %** (F 70 %, D 48 %, E 34 %, C 29 %, A 22 %)                                                          | 45 %; **E 100 %** (H 78 %, B 47 %, F 40 %, G 38 %, C/D 25 %, A 17 %)                                                          |
@@ -83,7 +87,7 @@ hat, wann und mit welcher Rückmeldung.
 
 ## Technischer Stand
 
-- Seed: `SEED_VERSION = 4`; alle Konten 45 %, drei Stufen gemischt (D-032, D-033).
+- Seed: `SEED_VERSION = 5`; alle Konten 45 %, drei Stufen gemischt (D-032, D-033, D-036).
 - Stufenverteilung Nora: 64 keine, 9 erklärt, 16 geübt, 56 selbständig (145 Ziele).
 - Bereichsübersicht: `src/app/skilltree/skilltree-seite/skilltree-seite.html` (D-034).
 - Badge-Panel: `src/app/skilltree/badges-ansicht/badges-ansicht.html` (D-035).

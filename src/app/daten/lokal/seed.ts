@@ -37,9 +37,10 @@ const TAG = 86_400_000;
  * when they differ (D-023). Version 1 introduced the PiBS learner and the binary stage model;
  * version 2 introduces the reduced badge set (D-025); version 3 aligns every learner account to the
  * same training year and the same progress share (D-032); version 4 introduces the realistic stage
- * mix and stage-appropriate comments (D-033).
+ * mix and stage-appropriate comments (D-033); version 5 adds the Entwickler/in digitales Business
+ * EFZ plan with the same training status as the other professions (D-036).
  */
-export const SEED_VERSION = 4;
+export const SEED_VERSION = 5;
 
 /**
  * D-032: every learner account uses the same training start, target progress and demo pattern so
@@ -196,6 +197,14 @@ const ANFRAGE_VORLAGEN: Readonly<Record<string, AnfrageVorlage>> = {
     abgelehnt:
       'Die Website habe ich komplett neu gestaltet, ohne das Konzept mit der Kundin abzustimmen.',
   },
+  EDB: {
+    offenOben:
+      'Für die Einführung unseres digitalen Bestellprozesses habe ich die Ausgangslage mit den Anspruchsgruppen geklärt und die Erfolgskriterien festgehalten.',
+    offenMitte:
+      'Beim Modellieren des Buchungsprozesses habe ich die Schritte selbständig aufgenommen und im Team validiert.',
+    abgelehnt:
+      'Die Datenauswertung habe ich ohne Absprache mit dem Team durchgeführt und direkt präsentiert.',
+  },
   'INF-PIBS': {
     offenOben:
       'Für die Transferarbeit habe ich die Anforderungen selbstständig erhoben und als User Stories dokumentiert.',
@@ -342,10 +351,10 @@ export function erstelleSeedDaten(importe: readonly VorlageImport[], jetzt: Date
     badgeDefinitionen.push(...erstelleBadgeDefinitionen(struktur, vorlageId, stufenmodell));
   }
 
-  // ANNAHME: The validation build shows exactly one learner per MVP profession plus one PiBS
-  // student (D-022), all at the same status (D-032). The practice-trainer accounts stay in the seed
-  // as a hidden login, and the admin account stays internal (data management tests only); neither is
-  // offered on the login page (D-021).
+  // ANNAHME: The validation build shows exactly one learner per profession (APP, PLA, MED, EdB)
+  // plus one PiBS student (D-022, D-036), all at the same status (D-032). The practice-trainer
+  // accounts stay in the seed as a hidden login, and the admin account stays internal (data
+  // management tests only); neither is offered on the login page (D-021).
   const benutzer: Benutzer[] = [
     {
       id: 'u-nora',
@@ -369,6 +378,12 @@ export function erstelleSeedDaten(importe: readonly VorlageImport[], jetzt: Date
       id: 'u-mia',
       login: 'mia',
       name: 'Mia Keller (PiBS-Studentin)',
+      rolle: 'LERNENDE',
+    },
+    {
+      id: 'u-lea',
+      login: 'lea',
+      name: 'Lea Steiner (Entwicklerin digitales Business)',
       rolle: 'LERNENDE',
     },
     { id: 'u-daniel', login: 'daniel', name: 'Daniel Roth', rolle: 'PRAXISBILDNER' },
@@ -411,11 +426,25 @@ export function erstelleSeedDaten(importe: readonly VorlageImport[], jetzt: Date
     lehrbeginn,
     aktiv: true,
   };
-  const ausbildungen = [ausbildungNora, ausbildungLuca, ausbildungSara, ausbildungMia];
+  const ausbildungLea: Ausbildung = {
+    id: 'az-lea',
+    lernendeId: 'u-lea',
+    lehrberufId: id('lb', 'EDB'),
+    vorlageId: id('vorlage', 'EDB', 'v1'),
+    lehrbeginn,
+    aktiv: true,
+  };
+  const ausbildungen = [
+    ausbildungNora,
+    ausbildungLuca,
+    ausbildungSara,
+    ausbildungMia,
+    ausbildungLea,
+  ];
 
-  // D-032: the trainer split stays (Daniel: Nora, Luca, Mia; Petra: Sara) so the coach view keeps
-  // two accounts. Nora's first-year assignment to Petra stays expired on purpose: TF5 checks that a
-  // lapsed assignment blocks confirmations.
+  // D-032/D-036: the trainer split stays (Daniel: Nora, Luca, Mia, Lea; Petra: Sara) so the coach
+  // view keeps two accounts. Nora's first-year assignment to Petra stays expired on purpose: TF5
+  // checks that a lapsed assignment blocks confirmations.
   const zuordnungen: Zuordnung[] = [
     {
       id: 'z-nora-petra',
@@ -448,6 +477,13 @@ export function erstelleSeedDaten(importe: readonly VorlageImport[], jetzt: Date
     {
       id: 'z-mia-daniel',
       ausbildungId: 'az-mia',
+      praxisbildnerId: 'u-daniel',
+      gueltigVon: lehrbeginn,
+      gueltigBis: null,
+    },
+    {
+      id: 'z-lea-daniel',
+      ausbildungId: 'az-lea',
       praxisbildnerId: 'u-daniel',
       gueltigVon: lehrbeginn,
       gueltigBis: null,
@@ -510,6 +546,20 @@ export function erstelleSeedDaten(importe: readonly VorlageImport[], jetzt: Date
       von: new Date(`${lehrbeginn}T00:00:00.000Z`),
       bis: inTagen(jetzt, 4),
       zuordnungen: zuordnungen.filter((zuordnung) => zuordnung.ausbildungId === 'az-mia'),
+      akteurFallback: 'u-daniel',
+    },
+    {
+      login: 'lea',
+      benutzerId: 'u-lea',
+      ausbildung: ausbildungLea,
+      index: indexes.get('EDB')!,
+      vorlageId: ausbildungLea.vorlageId,
+      templateCode: 'EDB',
+      stufenmodell: 'DREI_STUFEN',
+      ziel: ZIEL_FORTSCHRITT_PROZENT,
+      von: new Date(`${lehrbeginn}T00:00:00.000Z`),
+      bis: inTagen(jetzt, 4),
+      zuordnungen: zuordnungen.filter((zuordnung) => zuordnung.ausbildungId === 'az-lea'),
       akteurFallback: 'u-daniel',
     },
   ];

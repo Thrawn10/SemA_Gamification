@@ -27,7 +27,7 @@ export class AnmeldungSeite {
   protected readonly laeuft = signal(false);
   protected readonly fehler = signal<string | null>(null);
 
-  /** The four learner accounts, one per MVP profession plus the PiBS student (N-10, D-021, D-022). */
+  /** One learner account per profession (APP, PLA, MED, EdB) plus the PiBS student (N-10, D-021, D-036). */
   protected readonly gruppen = computed<Kontogruppe[]>(() => {
     const lernende = this.konten().filter((konto) => konto.rolle === 'LERNENDE');
     return lernende.length > 0
@@ -36,7 +36,7 @@ export class AnmeldungSeite {
             rolle: 'LERNENDE',
             titel: 'Lernende',
             hinweis:
-              'Je ein Testkonto für Applikationsentwicklung, Plattformentwicklung, Media und das PiBS-Studium.',
+              'Je ein Testkonto für Applikationsentwicklung, Plattformentwicklung, Media, Digitales Business und das PiBS-Studium.',
             konten: lernende,
           },
         ]
